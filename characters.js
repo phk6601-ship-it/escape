@@ -16,12 +16,12 @@ const GB = (() => {
     { id: 'library', kind: 'student', name: '책벌레', club: '도서부', skill: '비밀 지도', text: '책을 펼쳐 숨은 열쇠와 안전한 길을 모둠에게 보여 줘요.', good: '길 찾기' },
     { id: 'lunch', kind: 'student', name: '국자 대장', club: '급식 도우미', skill: '한 그릇 더', text: '따뜻한 국을 떠 줘서 주변 친구들의 기운을 채워요.', good: '친구 돕기' },
     { id: 'art', kind: 'student', name: '왕붓', club: '미술부', skill: '미끌 물감', text: '바닥에 물감 길을 그려요. 밟은 졸음 좀비는 미끄러져요.', good: '함정 놓기' },
-    { id: 'pillow', kind: 'zombie', name: '베개 좀비', club: '가장 많음', skill: '꼬옥 안기', text: '베개를 안고 느릿느릿 따라와요. 닿으면 함께 졸려요.', good: '보통 속도' },
-    { id: 'late', kind: 'zombie', name: '지각 좀비', club: '빠름', skill: '전력 질주', text: '식빵을 문 채 일직선으로 달려요. 벽에 부딪히면 멍해져요.', good: '아주 빠름' },
-    { id: 'quilt', kind: 'zombie', name: '이불 좀비', club: '덩치', skill: '이불 덮기', text: '이불을 활짝 펼쳐 덮어요. 느리지만 복도를 꽉 막아요.', good: '느림' },
+    { id: 'pillow', kind: 'zombie', name: '베개 좀비', club: '가장 많음', skill: '꼬옥 안기', text: '꼭 껴안고 안 놓아줘요. 단추를 연달아 눌러 빠져나와요.', good: '보통 속도' },
+    { id: 'late', kind: 'zombie', name: '지각 좀비', club: '빠름', skill: '전력 질주', text: '일직선으로 들이받아 멀리 날려 버려요. 옆으로 피해요.', good: '아주 빠름' },
+    { id: 'quilt', kind: 'zombie', name: '이불 좀비', club: '덩치', skill: '이불 덮기', text: '이불을 덮어씌워 앞이 안 보여요. 연달아 눌러 벗겨요.', good: '느림' },
     { id: 'tray', kind: 'zombie', name: '식판 좀비', club: '멀리 던짐', skill: '브로콜리 던지기', text: '떨어질 자리가 먼저 보여요. 맞으면 잠깐 느려져요.', good: '보통 속도' },
     { id: 'alarm', kind: 'zombie', name: '알람 좀비', club: '부르기', skill: '따르릉', text: '알람을 울려 다른 졸음 좀비를 불러 모아요. 먼저 깨우세요.', good: '느림' },
-    { id: 'locker', kind: 'zombie', name: '사물함 대장', club: '대장', skill: '문 쾅', text: '문을 쾅 닫아 바닥을 울려요. 모둠이 힘을 모아야 깨울 수 있어요.', good: '아주 느림' },
+    { id: 'locker', kind: 'zombie', name: '사물함 대장', club: '대장', skill: '문 쾅', text: '바닥을 쾅 울려 모두 튕겨 내요. 문이 열렸을 때 때려요.', good: '아주 느림' },
   ];
 
   /* ---------- 기본 도형 ---------- */

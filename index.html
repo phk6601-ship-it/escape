@@ -6,7 +6,7 @@
 <title>강북 탈출대</title>
 <meta name="claude:search" content="학생들이 함께 졸음 좀비를 깨우며 학교를 탈출하는 3D 협동 게임. 동아리 캐릭터 여섯 가지 중 하나를 골라 열쇠 찾기, 전등 켜기, 사물함 대장 깨우기, 버스 타기 네 단계를 지난다. 위에서 내려다보는 만화풍 교실 액션 게임.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
 #join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;max-width:1240px;margin:auto}
 #join h1{grid-column:1/-1;font-size:clamp(34px,5vw,52px)}#join h3{font-size:21px;margin:0 0 8px}#join .card>*+h3{margin-top:16px}
@@ -21,6 +21,10 @@
 #bA{right:30px;bottom:30px;width:128px;height:128px;background:var(--sun);font-size:29px}#bS{right:172px;bottom:24px;width:104px;height:104px;font-size:19px;background:var(--mint);overflow:hidden}#bS::after{content:'';position:absolute;inset:auto 0 0;height:calc(var(--c,0)*100%);background:rgba(42,33,64,.55)}
 #bA:active,#bS:active{transform:scale(.94)}
 #zz{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 160px 60px #7b72c4;opacity:0;transition:opacity .4s}#zz.on{opacity:1}
+#bA b{font:400 27px/1.05 Jua,sans-serif;display:block}#bA small{font:400 17px/1.1 Jua,sans-serif;display:block}#bA.mash{background:var(--red);color:#fff;animation:ms .22s infinite alternate}@keyframes ms{to{transform:scale(1.14)}}
+#qv{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at 50% 52%,transparent 0 9vmin,rgba(42,33,64,.5) 10vmin 11vmin,transparent 11.2vmin),repeating-conic-gradient(#ef7f6b 0 25%,#ffd27a 0 50%) 0 0/170px 170px;-webkit-mask:radial-gradient(circle at 50% 52%,transparent 0 9vmin,#000 9.3vmin);mask:radial-gradient(circle at 50% 52%,transparent 0 9vmin,#000 9.3vmin)}#qv.on{opacity:.96}
+#gb{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);z-index:4;background:var(--red);color:#fff;border:4px solid var(--ink);border-radius:18px;padding:8px 24px;font:400 28px/1.2 Jua,sans-serif;text-align:center;width:max-content;max-width:80vw}
+#cb{position:absolute;right:34px;bottom:172px;z-index:3;font:400 34px/1 Jua,sans-serif;color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .2s}#cb.on{opacity:1}
 #zt{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:4;background:#d8d3f5;border:4px solid var(--ink);border-radius:18px;padding:10px 22px;text-align:center;width:max-content;max-width:80vw}#zt b{font:400 26px Jua,sans-serif;display:block}
 #room{display:grid;place-items:center}#room .card{width:min(820px,100%);text-align:center}#room h2{font-size:36px}#mates{justify-content:center;margin:14px 0}#mates span{border:3px solid var(--ink);border-radius:12px;padding:3px 12px;font:400 18px Jua,sans-serif}
 #solo{border-top:3px dashed var(--ink);margin-top:16px;padding-top:16px;display:grid;gap:12px;justify-items:center}
@@ -33,13 +37,13 @@
 <body>
 <div id="stage"><canvas id="v" aria-label="게임 화면"></canvas>
   <div id="hud" hidden>
-    <div id="zz"></div>
+    <div id="zz"></div><div id="qv"></div><div id="cb"></div><div id="gb" hidden></div>
     <div id="meb"><span class="j" id="mn"></span><div class="bar" id="sl"><i></i></div><small id="ms">졸음</small></div>
     <div id="mission"><b id="mt"></b><div class="bar"><i id="mb"></i></div></div>
     <canvas id="mm" width="460" height="166" aria-label="학교 지도"></canvas>
     <div id="toast" role="status"></div>
     <div id="stk"><div id="base"><div id="knob"></div></div></div>
-    <button class="act" id="bA">깨우기</button><button class="act" id="bS"></button>
+    <button class="act" id="bA"><b>뿅망치</b><small>때리기</small></button><button class="act" id="bS"></button>
     <div id="zt" hidden><b>잠들었어요!</b><span>친구 곁으로 느릿느릿 걸어가요. 친구가 3초 있으면 깨요.</span></div>
     <div id="pz" class="tag j" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;z-index:5" hidden>잠깐 멈춤</div>
   </div>
@@ -52,17 +56,17 @@
   <div class="card"><h3>동아리 친구 고르기</h3><div class="chs" id="chs"></div></div>
 </form></div>
 <div class="page" id="room" hidden><div class="card"><h2 id="rt">선생님이 시작하면 출발해요</h2><p id="rn"></p><div class="row" id="mates"></div><button id="chg">캐릭터 바꾸기</button>
-  <div id="solo" hidden><div class="row" id="sb"></div><div class="row" id="sd"></div><button class="go" id="sg">출발!</button><p>왼쪽을 끌어 움직이고, 오른쪽 단추로 깨워요. 컴퓨터는 방향키와 스페이스, 시프트 키예요.</p></div></div></div>
+  <div id="solo" hidden><div class="row" id="sb"></div><div class="row" id="sd"></div><button class="go" id="sg">출발!</button><p>왼쪽을 끌어 움직이고, 오른쪽 단추로 때려서 깨워요. 초록 자리에 있는 무기를 주워 보세요. 컴퓨터는 방향키와 스페이스, 시프트 키예요.</p></div></div></div>
 <div class="page" id="end" hidden><div class="card"><h2 id="et"></h2><div class="stars" id="es"></div><p id="ed" style="font-size:20px"></p><div class="aw" id="ea"></div><div id="eb" hidden style="margin-top:16px"><button class="go" id="again">다시 하기</button></div></div></div>
 <div id="lock" hidden><div><img id="li" alt=""><h1>지금은 잠겨 있어요</h1><p id="lt">선생님이 열어 주시면 저절로 시작돼요.</p></div></div>
-<script src="three.min.js"></script><script src="characters.js"></script><script src="world.js"></script><script src="net.js"></script><script src="view.js"></script>
+<script src="three.min.js?v=2"></script><script src="characters.js?v=2"></script><script src="world.js?v=2"></script><script src="net.js?v=2"></script><script src="view.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i), Qs = new URLSearchParams(location.search), DEMO = Qs.has('demo'), INFO = id => GB.INFO.find(i => i.id === id);
 let SOLO = !!window.GBE_SOLO || Qs.has('teacher');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const dev = LS.get('dev') || Math.random().toString(36).slice(2, 9); LS.set('dev', dev);
-let net, view, host, ban, me = 0, who = {}, S = null, L = [], ctl = null, linked = true, lastSnap = 0, faces = {}, own = { x: 4, z: 18, dir: 1.5, mv: 0 }, tp = -1, mine = null, na = 0, ns = 0, acd = 0, scd = 0, locked = false, rm = 0, sent = '', sentT = 0, msgId = 0, Zs = [];
+let net, view, host, ban, me = 0, who = {}, S = null, L = [], ctl = null, linked = true, lastSnap = 0, faces = {}, own = { x: 4, z: 18, dir: 1.5, mv: 0 }, tp = -1, mine = null, na = 0, ns = 0, acd = 0, scd = 0, locked = false, rm = 0, sent = '', sentT = 0, msgId = 0, Zs = [], kx = 0, kz = 0, combo = 0, cbT = 0, wNow = '';
 const pick = Object.assign({ n: 0, name: '', c: '', tm: -1 }, SOLO ? { n: 7, name: '홍균', c: 'science', tm: 4 } : LS.get('pick') || {});
 const page = id => { for (const p of ['ban', 'wait', 'jp', 'room', 'end']) $(p).hidden = p !== id; $('hud').hidden = id !== 'play'; };
 
@@ -73,6 +77,8 @@ async function boot() {
   page('wait');
   try { await Promise.race([Promise.all([document.fonts.load('34px Jua', '강북'), document.fonts.load('17px "IBM Plex Sans KR"', '강')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   try { faces = View.faces(); view = new View($('v'), $('stage')); } catch (e) { console.error(e); $('wt').textContent = '이 태블릿에서는 3D 화면을 열 수 없어요.'; return; }
+  view.onOuch = (d, p) => { kx = Math.sin(d) * p * 7; kz = Math.cos(d) * p * 7; };
+  view.onHit = () => { combo++; cbT = 1.8; if (combo > 1) { $('cb').textContent = combo + '연속!'; $('cb').classList.add('on'); } };
   $('li').src = faces.pillow;
   net = SOLO ? new NetLocal(ban, true) : DEMO ? new NetLocal(ban) : new NetFire(ban);
   net.err = e => { $('wt').textContent = '연결 권한이 없어요. 선생님께 Firebase 규칙을 확인해 달라고 말해 주세요.'; console.error(e); };
@@ -119,7 +125,7 @@ function snap(s) {
   lastSnap = performance.now(); S = s; L = PK.players(s.l); Zs = PK.zombies(s.z); mine = L.find(p => p.num === me); if (mine && mine.tp !== tp) { tp = mine.tp; own.x = mine.x; own.z = mine.z; own.dir = mine.dir; view.look.x = own.x; view.look.z = own.z; }
   view.feed(s, L, Zs, lastSnap); state(); if (s.p !== 'play') return;
   const [a, b] = MIS(s); $('mt').textContent = a; $('mb').style.width = b * 100 + '%'; $('pz').hidden = !s.q; if (s.m[0] !== msgId) { msgId = s.m[0]; toast(s.m[1]); }
-  if (mine) { $('sl').firstChild.style.width = mine.sleep + '%'; $('sl').classList.toggle('hi', mine.sleep > 65); $('zz').classList.toggle('on', mine.out); $('zt').hidden = !mine.out; $('ms').textContent = mine.key ? '열쇠를 들고 있어요' : mine.haste ? '빨라졌어요!' : mine.slow ? '느려졌어요' : '졸음'; }
+  if (mine) { $('sl').firstChild.style.width = mine.sleep + '%'; $('sl').classList.toggle('hi', mine.sleep > 65); $('zz').classList.toggle('on', mine.out); $('zt').hidden = !mine.out; $('qv').classList.toggle('on', mine.blind); const gb = mine.grab ? '붙잡혔다! 단추를 연타!' : mine.blind ? '이불에 덮였다! 연타해서 벗기기!' : ''; $('gb').hidden = !gb; $('gb').textContent = gb; const wn = gb ? '연타!|빨리빨리' : WP[mine.w].n + '|' + (mine.u ? mine.u + '번 남음' : '때리기'); if (wn !== wNow) { wNow = wn; const [q, k] = wn.split('|'); $('bA').innerHTML = `<b>${q.length > 4 ? '도깨비<br>방망이' : q}</b><small>${k}</small>`; $('bA').classList.toggle('mash', !!gb); } $('ms').textContent = mine.key ? '열쇠를 들고 있어요' : mine.haste ? '빨라졌어요!' : mine.slow ? '느려졌어요' : '졸음'; }
 }
 let tH; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(tH); tH = setTimeout(() => $('toast').classList.remove('on'), 3400); }
 function result(r) { if (!r) return; $('et').textContent = r.star === 3 ? '모두 함께 탈출 성공!' : r.star ? '탈출 성공!' : '다음엔 더 많이 태워요'; $('es').innerHTML = '★'.repeat(r.star) + '<i>' + '★'.repeat(3 - r.star) + '</i>'; $('ed').textContent = `${r.all}명 가운데 ${r.ok}명이 버스를 탔어요. 걸린 시간 ${r.sec / 60 | 0}분 ${r.sec % 60}초`; $('ea').innerHTML = r.aw.map(a => `<div><img alt="" src="${faces[a[3]]}"><small>${a[0]}</small><b>${esc(a[1])}</b></div>`).join(''); $('eb').hidden = !SOLO; }
@@ -130,7 +136,7 @@ function stop() { J.x = J.y = 0; J.id = null; hold = false; for (const k in K) d
 stk.onpointerdown = e => { if (J.id !== null) return; J.id = e.pointerId; stk.setPointerCapture(e.pointerId); const r = stk.getBoundingClientRect(); bx = e.clientX; by = e.clientY; base.style.left = bx - r.left - 66 + 'px'; base.style.top = by - r.top - 66 + 'px'; base.style.bottom = 'auto'; };
 stk.onpointermove = e => { if (e.pointerId !== J.id) return; let x = e.clientX - bx, y = e.clientY - by; const d = Math.hypot(x, y), m = 50; if (d > m) { x *= m / d; y *= m / d; } knob.style.transform = `translate(${x}px,${y}px)`; J.x = d < 9 ? 0 : x / m; J.y = d < 9 ? 0 : y / m; };
 stk.onpointerup = stk.onpointercancel = e => { if (e.pointerId === J.id) { J.x = J.y = 0; J.id = null; knob.style.transform = ''; base.style.left = base.style.top = base.style.bottom = ''; } };
-$('bA').onpointerdown = e => { e.preventDefault(); hold = true; }; for (const k of ['onpointerup', 'onpointercancel', 'onpointerleave']) $('bA')[k] = () => { hold = false; };
+let mash = 0; $('bA').onpointerdown = e => { e.preventDefault(); hold = true; mash++; }; for (const k of ['onpointerup', 'onpointercancel', 'onpointerleave']) $('bA')[k] = () => { hold = false; };
 $('bS').onpointerdown = e => { e.preventDefault(); skill(); };
 addEventListener('keydown', e => { if (locked || $('hud').hidden) return; K[e.code] = 1; if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (/Shift|KeyE/.test(e.code) && !e.repeat) skill(); }); addEventListener('keyup', e => { delete K[e.code]; }); addEventListener('blur', stop); addEventListener('contextmenu', e => e.preventDefault());
 const can = () => S && S.p === 'play' && !S.q && !locked && mine && !mine.out && !$('hud').hidden;
@@ -138,12 +144,14 @@ function skill() { if (!can() || scd > 0) return; scd = RULE.skillCd; ns = (ns +
 function send(f) { const m = `${Math.round(own.x * 20)},${Math.round(own.z * 20)},${Math.round(own.dir * 100)},${own.mv},${na},${ns},${tp}`, n = performance.now(); if (!f && (n - sentT < 1000 / RULE.send || (m === sent && n - sentT < 2000))) return; sent = m; sentT = n; net.set('in/' + me, m); }
 let lt = performance.now(), mmT = 0;
 function step(now) {
-  const dt = Math.min(0.08, (now - lt) / 1000); lt = now; acd -= dt; scd = Math.max(0, scd - dt); $('bS').style.setProperty('--c', scd / RULE.skillCd);
-  own.mv = 0;
+  const dt = Math.max(0, Math.min(0.08, (now - lt) / 1000)); lt = now; acd -= dt; scd = Math.max(0, scd - dt); $('bS').style.setProperty('--c', scd / RULE.skillCd);
+  own.mv = 0; if (cbT > 0 && (cbT -= dt) <= 0) { combo = 0; $('cb').classList.remove('on'); }
+  if (kx || kz) { if (S && S.p === 'play' && !locked) MAP.slide(own, kx * dt, kz * dt, 0.33, S.o); const f = Math.exp(-dt * 7); kx *= f; kz *= f; if (Math.hypot(kx, kz) < 0.3) kx = kz = 0; }
   if (S && S.p === 'play' && !S.q && !locked && mine && !$('hud').hidden) {
     let x = J.x + (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), z = J.y + (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); const d = Math.hypot(x, z);
-    if (d > 0.1) { if (d > 1) { x /= d; z /= d; } const v = RULE.speed * (mine.out ? 0.35 : mine.slow ? 0.55 : mine.haste ? 1.6 : 1) * dt; own.dir = Math.atan2(x, z); own.mv = 1; MAP.slide(own, x * v, z * v, 0.33, S.o); }
-    if ((hold || K.Space) && acd <= 0 && can()) { acd = RULE.atkCd; let b = null, bd = 3; for (const q of Zs) { const e = Math.hypot(q.x - own.x, q.z - own.z); if (e < bd) { bd = e; b = q; } } if (b) own.dir = Math.atan2(b.x - own.x, b.z - own.z); na = (na + 1) % 1000; send(true); }
+    if (d > 0.1 && !mine.grab) { if (d > 1) { x /= d; z /= d; } const v = RULE.speed * (mine.out ? 0.35 : mine.slow ? 0.55 : mine.haste ? 1.6 : 1) * dt; own.dir = Math.atan2(x, z); own.mv = 1; MAP.slide(own, x * v, z * v, 0.33, S.o); }
+    if (mine.grab || mine.blind) { if (K.Space && !K.sp) mash++; K.Space ? K.sp = 1 : delete K.sp; if (mash > 0 && acd <= 0 && can()) { mash = 0; acd = 0.11; na = (na + 1) % 1000; send(true); } }
+    else if ((hold || K.Space) && acd <= 0 && can()) { mash = 0; const wp = WP[mine.w]; acd = wp.cd; let b = null, bd = wp.throw ? wp.r : 3.2; for (const q of Zs) { const e = Math.hypot(q.x - own.x, q.z - own.z); if (e < bd) { bd = e; b = q; } } if (b) own.dir = Math.atan2(b.x - own.x, b.z - own.z); na = (na + 1) % 1000; send(true); const me3 = view.P.get(me); if (me3 && me3.rig) { me3.x = own.x; me3.z = own.z; me3.dir = own.dir; view.swing(me3, mine.w, now); } }
     if (tp >= 0) send();
   }
   view.guide(now, own, mine, S);

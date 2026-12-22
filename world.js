@@ -86,6 +86,13 @@ const RULE = {
   mix: { 1: { pillow: 7, late: 3 }, 2: { pillow: 4, late: 2, tray: 2, alarm: 1 }, 3: { pillow: 4, late: 2, tray: 1 }, 4: { pillow: 5, late: 3, quilt: 2, tray: 1, alarm: 1 } },
   diff: { easy: { n: 0.7, v: 0.88, hurt: 0.75, bus: 120 }, normal: { n: 1, v: 1, hurt: 1, bus: 95 }, hard: { n: 1.3, v: 1.12, hurt: 1.25, bus: 75 } },
 };
+/* 무기: 횟수를 다 쓰면 뿅망치로 돌아간다 */
+const WP = [
+  { n: '뿅망치', r: 2.1, arc: 0.2, dmg: 1, kb: 1.2, cd: 0.42, use: 0 },
+  { n: '도깨비방망이', r: 2.5, arc: -0.1, dmg: 3, kb: 2.8, cd: 0.6, use: 16 },
+  { n: '빗자루', r: 2.9, arc: -2, dmg: 1, kb: 2.4, cd: 0.5, use: 22 },
+  { n: '물풍선', r: 8.5, arc: 0.5, dmg: 2, kb: 1.4, cd: 0.7, use: 14, throw: 1.9 },
+];
 const ZK = ['pillow', 'late', 'quilt', 'tray', 'alarm', 'locker'];
 const SK = ['science', 'radio', 'relay', 'library', 'lunch', 'art'];
 const BOTN = ['하늘', '바다', '구름', '별이', '솔이', '단비', '노을', '마루', '이슬', '햇살', '가람', '나래', '다솜', '라온', '미르', '보리', '새벽', '여울', '초롱', '한별', '소담', '푸름', '아라', '은솔'];
@@ -99,21 +106,21 @@ const PK = (() => {
   const u = (s, w) => { const o = []; let k = 0; while (k < s.length) o.push(w.map(n => n === 1 ? I[s[k++]] : I[s[k++]] * N + I[s[k++]])); return o; };
   return {
     e, d,
-    players: s => u(s || '', [1, 2, 2, 1, 2, 1, 1, 1]).map(a => ({ num: a[0], x: a[1] / 20, z: a[2] / 20, dir: a[3] / 10, f: a[4], out: !!(a[4] & 1), haste: !!(a[4] & 2), slow: !!(a[4] & 4), key: !!(a[4] & 8), map: !!(a[4] & 16), mv: !!(a[4] & 32), anim: !!(a[4] & 64), sleep: a[5] / 0.9, tp: a[6], wk: a[7] / 10 })),
+    players: s => u(s || '', [1, 2, 2, 1, 2, 1, 1, 1, 1, 1]).map(a => ({ num: a[0], x: a[1] / 20, z: a[2] / 20, dir: a[3] / 10, f: a[4], out: !!(a[4] & 1), haste: !!(a[4] & 2), slow: !!(a[4] & 4), key: !!(a[4] & 8), map: !!(a[4] & 16), mv: !!(a[4] & 32), anim: !!(a[4] & 64), grab: !!(a[4] & 128), blind: !!(a[4] & 256), w: a[8], u: a[9], sleep: a[5] / 0.9, tp: a[6], wk: a[7] / 10 })),
     zombies: s => u(s || '', [2, 1, 2, 2, 1, 1, 1]).map(a => ({ id: a[0], k: ZK[a[1]], x: a[2] / 20, z: a[3] / 20, dir: a[4] / 10, st: a[5], hp: a[6] / 20 })),
   };
 })();
 
 class Host {
   constructor(net, onLog) {
-    this.net = net; this.P = new Map(); this.Z = []; this.E = []; this.F = []; this.id = 1; this.phase = 'lobby'; this.stage = 1; this.open = 0; this.t = 0; this.keys = []; this.pads = []; this.paused = false; this.locked = true;
+    this.net = net; this.P = new Map(); this.Z = []; this.E = []; this.F = []; this.id = 1; this.phase = 'lobby'; this.stage = 1; this.open = 0; this.t = 0; this.keys = []; this.pads = []; this.B = []; this.paused = false; this.locked = true;
     this.opt = { diff: 'normal', bots: 0 }; this.msg = [0, '']; this.sendT = 0; this.fieldT = 0; this.last = performance.now(); this.onEnd = null; this.result = null;
     net.child('who', (k, v) => this.who(+k, v)); net.child('in', (k, v) => this.input(+k, v));
   }
   who(num, v) {
     if (!v) { this.P.delete(num); return; }
     let p = this.P.get(num);
-    if (!p) { p = { num, x: 0, z: 0, dir: 0, mv: 0, sleep: 0, out: false, wk: 0, key: 0, tp: 1, a: -1, s: -1, cd: 0, ac: 0, haste: 0, slow: 0, inv: 0, calm: 0, st: { friend: 0, zombie: 0, key: 0, pad: 0 }, bot: !!v.bot, seen: 0, outT: 0, anim: 0 }; this.P.set(num, p); this.place(p, this.stage); }
+    if (!p) { p = { num, x: 0, z: 0, dir: 0, mv: 0, sleep: 0, out: false, wk: 0, key: 0, tp: 1, a: -1, s: -1, cd: 0, ac: 0, haste: 0, slow: 0, inv: 0, calm: 0, st: { friend: 0, zombie: 0, key: 0, pad: 0 }, bot: !!v.bot, seen: 0, outT: 0, anim: 0, w: 0, u: 0, grab: 0, gr: 0, blind: 0 }; this.P.set(num, p); this.place(p, this.stage); }
     p.n = v.n; p.c = v.c; p.tm = v.tm; p.on = v.on !== false;
   }
   input(num, s) {
@@ -135,22 +142,23 @@ class Host {
   }
   start(opt) {
     Object.assign(this.opt, opt); this.phase = 'play'; this.t = 0; this.result = null; this.paused = false; this.fails = 0;
-    for (const p of this.P.values()) { p.st = { friend: 0, zombie: 0, key: 0, pad: 0 }; p.seen = 0; p.cd = 0; }
+    for (const p of this.P.values()) { p.st = { friend: 0, zombie: 0, key: 0, pad: 0 }; p.seen = 0; p.cd = 0; p.w = 0; p.u = 0; }
     this.begin(1, true);
   }
   begin(s, move) {
-    this.stage = s; this.open = s - 1; this.Z = []; this.E = []; this.keys = []; this.pads = []; this.st = this.t; this.done = 0; this.spawnT = 0; this.allOut = 0; this.ready = false;
+    this.stage = s; this.open = s - 1; this.Z = []; this.E = []; this.keys = []; this.pads = []; this.B = []; this.boxT = 0; this.st = this.t; this.done = 0; this.spawnT = 0; this.allOut = 0; this.ready = false;
     const n = Math.max(1, this.act.length), D = this.D = RULE.diff[this.opt.diff];
-    if (move) for (const p of this.P.values()) { p.sleep = 0; p.out = false; p.key = 0; p.wk = 0; p.inv = 3; this.place(p, s); }
+    if (move) for (const p of this.P.values()) { p.sleep = 0; p.out = false; p.key = 0; p.wk = 0; p.inv = 3; p.grab = 0; p.blind = 0; this.place(p, s); }
     if (s === 1) { this.need = Math.min(26, Math.max(4, Math.round(n * 1.1))); this.keyMax = Math.min(12, Math.max(3, Math.round(n * 0.45))); this.keyT = 0; this.say('교실에 흩어진 열쇠를 찾아 문으로 가져오세요!'); }
     if (s === 2) { this.need = Math.min(3, Math.max(1, Math.round(n / 9))); this.pads = MAP.pads[2].map(([x, z]) => ({ x, z, v: 0, on: 0 })); this.say('네 방의 전등 스위치를 함께 밟아 불을 켜세요!'); }
     if (s === 3) {
       this.need = Math.min(2, Math.max(1, Math.round(n / 10))); this.pads = MAP.pads[3].map(([x, z]) => ({ x, z, v: 0, on: 0 }));
-      this.boss = { id: this.id++, k: 'locker', x: 71, z: 18, dir: -Math.PI / 2, hp: n * 34 + 10, max: n * 34 + 10, st: 'shut', t: 0, cd: 4, stun: 0, slip: 0 }; this.Z.push(this.boss); this.say('사물함 대장이다! 세 곳의 종을 동시에 울려 문을 여세요!');
+      this.boss = { id: this.id++, k: 'locker', x: 71, z: 18, dir: -Math.PI / 2, hp: n * (n < 8 ? 28 : 44) + 10, max: n * (n < 8 ? 28 : 44) + 10, st: 'shut', t: 0, cd: 4, stun: 0, slip: 0 }; this.Z.push(this.boss); this.say('사물함 대장이다! 세 곳의 종을 동시에 울려 문을 여세요!');
     }
     if (s === 4) { this.bus = D.bus; this.wait = 45; this.ready = false; this.say('버스가 시동을 걸고 있어요. 문이 열릴 때까지 서로 지켜요!'); }
   }
-  quota() { const n = this.act.length, b = { 1: [4, 0.24], 2: [5, 0.3], 3: [2, 0.2], 4: [6, 0.32] }[this.stage]; return Math.min(17, Math.round((b[0] + n * b[1]) * this.D.n * (n < 4 ? 0.6 : 1))); }
+  spot(far) { const [x, z, w, h] = MAP.zones[this.stage]; for (let i = 0; i < 30; i++) { const a = x + Math.random() * w, b = z + Math.random() * h; if (!MAP.hit(a, b, 0.6, this.open) && !MAP.inBoard(a, b) && !this.B.some(q => Math.hypot(q.x - a, q.z - b) < 6) && !this.act.some(p => Math.hypot(p.x - a, p.z - b) < far)) return [a, b]; } return null; }
+  quota() { const n = this.act.length, b = { 1: [5, 0.3], 2: [6, 0.34], 3: [3, 0.22], 4: [7, 0.36] }[this.stage]; return Math.min(20, Math.round((b[0] + n * b[1]) * this.D.n * (n < 4 ? 0.6 : 1))); }
   spawn() {
     const [x, z, w, h] = MAP.zones[this.stage], P = this.awake, m = RULE.mix[this.stage]; let k = 'pillow', r = Math.random() * Object.values(m).reduce((a, b) => a + b, 0);
     for (const q in m) if ((r -= m[q]) < 0) { k = q; break; }
@@ -160,20 +168,39 @@ class Host {
       const hp = RULE.Z[k].hp; this.Z.push({ id: this.id++, k, x: a, z: b, dir: Math.random() * 6, hp, max: hp, st: 'walk', t: 0, cd: 1 + Math.random() * 3, stun: 0, slip: 0, w: Math.random() * 6 }); return;
     }
   }
-  drowse(p, v, burst) {
-    if (p.out || p.inv > 0 || (this.ready && MAP.inBoard(p.x, p.z))) return;
-    p.sleep += v * this.D.hurt; p.calm = 4; if (burst) { p.inv = 0.7; this.fx('ouch', p.x, p.z, p.num); }
-    if (p.sleep >= 100) { p.sleep = 100; p.out = true; p.wk = 0; p.outT = 0; if (p.key) { p.key = 0; this.keys.push({ x: p.x, z: p.z }); } this.fx('sleep', p.x, p.z, p.num); this.say(p.n + ' 친구가 잠들었어요. 곁에서 깨워 주세요!'); }
+  /* 맞으면 졸음이 오르고 뒤로 밀려난다. from: 때린 쪽 */
+  drowse(p, v, burst, from, pow = 1) {
+    if (p.out || p.inv > 0 || (this.ready && MAP.inBoard(p.x, p.z))) return false;
+    p.sleep += v * this.D.hurt; p.calm = 4;
+    if (burst) {
+      p.inv = 0.9; const d = from ? Math.atan2(p.x - from.x, p.z - from.z) : p.dir + Math.PI, q = ((d % 6.2832) + 6.2832) % 6.2832; this.fx('ouch', p.x, p.z, p.num + 1000 * Math.round(q * 10) + 100000 * pow);
+      if (p.bot) MAP.slide(p, Math.sin(d) * pow * 1.1, Math.cos(d) * pow * 1.1, 0.33, this.open);
+    }
+    if (p.sleep >= 100) { p.sleep = 100; p.out = true; p.wk = 0; p.outT = 0; p.grab = 0; p.blind = 0; if (p.key) { p.key = 0; this.keys.push({ x: p.x, z: p.z }); } this.fx('sleep', p.x, p.z, p.num); this.say(p.n + ' 친구가 잠들었어요. 곁에서 깨워 주세요!'); }
+    return true;
   }
   wakeup(p, by) { p.out = false; p.sleep = 20; p.inv = 2.5; p.wk = 0; if (by) by.forEach(q => q.st.friend++); this.fx('friend', p.x, p.z, p.num); }
-  hurt(z, v, p) {
+  hurt(z, v, p, kb = 0, from = p) {
     if (z.k === 'locker' && z.st === 'shut') { this.fx('clang', z.x, z.z); return; }
-    z.hp -= v; if (p && z.k !== 'locker' && z.k !== 'quilt') MAP.slide(z, Math.sin(p.dir) * 0.45, Math.cos(p.dir) * 0.45, 0.35, this.open);
+    z.hp -= v; this.fx('hit', z.x, z.z, (z.id % 8000) * 1000 + v * 100 + (p ? p.num : 0));
+    if (z.k !== 'locker') {
+      const d = Math.atan2(z.x - from.x, z.z - from.z), k = kb * (z.k === 'quilt' ? 0.35 : 1); MAP.slide(z, Math.sin(d) * k, Math.cos(d) * k, 0.35, this.open);
+      if (z.st === 'hold' || z.st === 'swing' || (z.st === 'aim' && v > 1)) { z.st = 'walk'; z.cd = 1.6; } if (z.k !== 'quilt') z.stun = Math.max(z.stun, 0.3);
+    }
     if (z.hp <= 0) { this.Z.splice(this.Z.indexOf(z), 1); this.fx(z.k === 'locker' ? 'boss' : 'woke', z.x, z.z, ZK.indexOf(z.k)); if (p) p.st.zombie++; if (z.k === 'locker') this.clear('사물함 대장이 깼어요! 운동장으로 달려요!'); }
   }
   attack(p) {
-    if (p.out || p.ac > 0 || this.phase !== 'play' || this.paused || this.locked) return; p.ac = RULE.atkCd * 0.8; p.anim = 0.35; this.fx('atk', p.x, p.z, p.num);
-    for (const z of [...this.Z]) { const dx = z.x - p.x, dz = z.z - p.z, d = Math.hypot(dx, dz), R = RULE.atkRange + (z.k === 'locker' ? 0.9 : z.k === 'quilt' ? 0.4 : 0); if (d < R && (d < 0.9 || (dx * Math.sin(p.dir) + dz * Math.cos(p.dir)) / d > 0.25)) this.hurt(z, 1, p); }
+    if (p.out || p.ac > 0 || this.phase !== 'play' || this.paused || this.locked) return; const w = WP[p.w]; p.anim = 0.35;
+    /* 붙잡히거나 이불에 덮이면 단추를 연달아 눌러 벗어난다 */
+    if (p.grab) { p.ac = 0.1; p.gr++; this.fx('mash', p.x, p.z, p.num); if (p.gr >= 6) { const z = this.Z.find(q => q.id === p.grab); p.grab = 0; p.inv = 1.2; if (z) this.hurt(z, 1, p, 2.2); } return; }
+    if (p.blind > 0) { p.ac = 0.1; p.blind -= 0.55; this.fx('mash', p.x, p.z, p.num); return; }
+    p.ac = w.cd * 0.8; this.fx('atk', p.x, p.z, p.num + 100 * p.w);
+    const s = Math.sin(p.dir), c = Math.cos(p.dir); let used = false;
+    if (w.throw) {
+      let b = null, bd = w.r; for (const z of this.Z) { const d = Math.hypot(z.x - p.x, z.z - p.z); if (d < bd && ((z.x - p.x) * s + (z.z - p.z) * c) / d > w.arc && this.clearLine(p, z)) { bd = d; b = z; } }
+      const x = b ? b.x : p.x + s * 5, z = b ? b.z : p.z + c * 5; this.fx('throwb', x, z, p.num); this.E.push({ id: this.id++, k: 'water', x, z, r: w.throw, t: 0.42, by: p }); used = true;
+    } else for (const z of [...this.Z]) { const dx = z.x - p.x, dz = z.z - p.z, d = Math.hypot(dx, dz), R = w.r + (z.k === 'locker' ? 0.9 : z.k === 'quilt' ? 0.4 : 0); if (d < R && (d < 0.9 || (dx * s + dz * c) / d > w.arc)) { this.hurt(z, w.dmg, p, w.kb); used = true; } }
+    if (p.w && used && --p.u <= 0) { p.w = 0; p.u = 0; this.fx('worn', p.x, p.z, p.num); }
   }
   skill(p) {
     if (p.out || p.cd > 0.6 || this.phase !== 'play' || this.paused || this.locked) return; p.cd = RULE.skillCd; p.anim = 0.8; const near = r => this.act.filter(q => Math.hypot(q.x - p.x, q.z - p.z) < r), s = Math.sin(p.dir), c = Math.cos(p.dir);
@@ -198,10 +225,10 @@ class Host {
     this.result = { ok: ok.length, all: A.length, sec: Math.round(this.t), star: r >= 1 ? 3 : r >= 0.8 ? 2 : r >= 0.5 ? 1 : 0, fails: this.fails, diff: this.opt.diff, aw: [best('friend', '친구를 많이 깨운'), best('zombie', '좀비를 많이 깨운'), best('key', '열쇠를 많이 나른'), best('pad', '스위치를 오래 지킨')].filter(Boolean) };
     this.fx('end', 91, 18); if (this.onEnd) this.onEnd(this.result); this.push(true);
   }
-  lobby() { this.phase = 'lobby'; this.stage = 1; this.open = 0; this.Z = []; this.E = []; this.keys = []; this.pads = []; this.result = null; for (const p of this.P.values()) { p.out = false; p.sleep = 0; p.key = 0; this.place(p, 1); } this.push(true); }
+  lobby() { this.phase = 'lobby'; this.stage = 1; this.open = 0; this.Z = []; this.E = []; this.keys = []; this.pads = []; this.B = []; this.result = null; for (const p of this.P.values()) { p.out = false; p.sleep = 0; p.key = 0; p.grab = 0; p.blind = 0; p.w = 0; p.u = 0; this.place(p, 1); } this.push(true); }
 
   step(now) {
-    let dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    let dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000)); this.last = now;
     if (!this.paused && !this.locked && this.phase === 'play') { this.t += dt; this.sim(dt); }
     this.sendT += dt; if (this.sendT > 1 / RULE.send) { this.sendT = 0; this.push(); }
   }
@@ -209,7 +236,8 @@ class Host {
     const A = this.act, W = this.awake, D = this.D;
     this.fieldT -= dt; if (this.fieldT <= 0) { this.fieldT = 0.35; this.F1 = MAP.field(W.filter(p => !(this.ready && MAP.inBoard(p.x, p.z))).map(p => [p.x, p.z]), this.open, 26); }
     for (const p of A) {
-      for (const k of ['cd', 'ac', 'haste', 'slow', 'inv', 'calm', 'map', 'anim']) if (p[k] > 0) p[k] -= dt;
+      for (const k of ['cd', 'ac', 'haste', 'slow', 'inv', 'calm', 'map', 'anim', 'blind']) if (p[k] > 0) p[k] -= dt;
+      if (p.grab) { const z = this.Z.find(q => q.id === p.grab); if (!z || z.st !== 'hold') p.grab = 0; }
       if (p.bot) this.bot(p, dt);
       if (p.paint > 0) { p.paint -= dt; if (!this.E.some(e => e.k === 'paint' && Math.hypot(e.x - p.x, e.z - p.z) < 1.1)) this.E.push({ id: this.id++, k: 'paint', x: p.x, z: p.z, r: 0.95, t: 9 }); }
       if (!p.out) { if (!(p.calm > 0)) p.sleep = Math.max(0, p.sleep - 3 * dt); }
@@ -219,8 +247,11 @@ class Host {
         if (p.wk >= 1) this.wakeup(p, near); else if (p.outT > 40) this.wakeup(p);
       }
     }
-    for (let i = this.E.length - 1; i >= 0; i--) { const e = this.E[i]; e.t -= dt; if (e.t <= 0) { this.E.splice(i, 1); if (e.hit) { for (const p of W) if (Math.hypot(p.x - e.x, p.z - e.z) < e.r) { this.drowse(p, e.hit, true); if (e.slow) p.slow = 2.5; } this.fx(e.end || 'boom', e.x, e.z, e.r); } } }
+    for (let i = this.E.length - 1; i >= 0; i--) { const e = this.E[i]; e.t -= dt; if (e.t <= 0) { this.E.splice(i, 1); if (e.k === 'water') { this.fx('splash', e.x, e.z, e.r); for (const z of [...this.Z]) if (Math.hypot(z.x - e.x, z.z - e.z) < e.r + (z.k === 'locker' ? 0.8 : 0)) this.hurt(z, WP[3].dmg, e.by, WP[3].kb, e); continue; } if (e.hit) { for (const p of W) if (Math.hypot(p.x - e.x, p.z - e.z) < e.r && this.drowse(p, e.hit, true, e, e.pow || 1)) { if (e.slow) p.slow = 2.5; if (e.quilt && !p.out) p.blind = 5; } this.fx(e.end || 'boom', e.x, e.z, e.r); } } }
     this.F = this.F.filter(f => this.t - f.t < 0.5);
+    /* 무기 상자 */
+    this.boxT -= dt; if (this.boxT <= 0 && this.B.length < Math.min(6, 2 + Math.round(A.length / 6))) { this.boxT = this.t - this.st < 1 ? 0 : 7; const o = this.spot(3); if (o) this.B.push({ x: o[0], z: o[1], k: 1 + (Math.random() * 3 | 0) }); }
+    for (const p of W) if (!p.w || p.u < 4) { const i = this.B.findIndex(b => Math.hypot(b.x - p.x, b.z - p.z) < 1); if (i >= 0) { p.w = this.B[i].k; p.u = WP[p.w].use; this.B.splice(i, 1); this.fx('weapon', p.x, p.z, p.num + 100 * p.w); } }
     const q = this.quota(); this.spawnT -= dt; const cnt = this.Z.length - (this.stage === 3 ? 1 : 0);
     if (cnt < q && this.spawnT <= 0) { this.spawnT = this.t - this.st < 4 ? 0.12 : 1.6; this.spawn(); }
     for (const z of [...this.Z]) this.zombie(z, dt, W);
@@ -233,20 +264,26 @@ class Host {
     if (z.k !== 'locker' && !(z.slip > 0) && this.E.some(e => e.k === 'paint' && Math.hypot(e.x - z.x, e.z - z.z) < e.r)) { z.slip = 4; z.stun = 1.3; z.st = 'walk'; this.fx('slip', z.x, z.z); return; } if (z.slip > 0) z.slip -= dt;
     const go = (dx, dz, s) => { const L = Math.hypot(dx, dz) || 1; z.dir = Math.atan2(dx, dz); z.mv = 1; return MAP.slide(z, dx / L * s * dt, dz / L * s * dt, R, this.open, wall); };
     if (z.st === 'aim') { if (z.t > 0.75) { z.st = 'dash'; z.t = 0; } return; }
-    if (z.st === 'dash') { const b = go(Math.sin(z.dir), Math.cos(z.dir), 9.5 * this.D.v); for (const p of T) if (Math.hypot(p.x - z.x, p.z - z.z) < 0.95) this.drowse(p, 32, true); if (b || z.t > 1.1) { z.st = 'walk'; z.stun = b ? 1.6 : 0.5; z.cd = 3.5; if (b) this.fx('bump', z.x, z.z); } return; }
+    if (z.st === 'dash') { const b = go(Math.sin(z.dir), Math.cos(z.dir), 9.5 * this.D.v); for (const p of T) if (Math.hypot(p.x - z.x, p.z - z.z) < 1.0 && this.drowse(p, 30, true, z, 3)) { p.slow = 1.5; this.fx('dizzy', p.x, p.z, p.num); } if (b || z.t > 1.1) { z.st = 'walk'; z.stun = b ? 1.6 : 0.5; z.cd = 3.5; if (b) this.fx('bump', z.x, z.z); } return; }
+    if (z.st === 'hold') { const p = this.P.get(z.who); if (!p || p.out || p.grab !== z.id || z.t > 4) { z.st = 'walk'; z.cd = 3; if (p && p.grab === z.id) { p.grab = 0; p.inv = 1; } } else { z.dir = Math.atan2(p.x - z.x, p.z - z.z); this.drowse(p, 15 * dt); } return; }
+    if (z.st === 'swing') { if (z.t > 0.42) { z.st = 'walk'; z.cd = 1.3; for (const p of T) if (Math.hypot(p.x - z.x, p.z - z.z) < 1.55) this.drowse(p, 20, true, z, 2); } return; }
     if (z.st === 'cast') { if (z.t > z.ct) { z.st = 'walk'; z.cd = z.cn; } return; }
     if (z.k === 'locker') {
       if (z.st === 'openD') { if (z.t > 11) { z.st = 'shut'; z.t = 0; this.pads.forEach(p => { p.v = 0; }); this.say('문이 닫혔어요. 종을 다시 울려요!'); } return; }
-      if (n && z.cd <= 0 && nd < 7) { z.cd = 5; this.E.push({ id: this.id++, k: 'aim', x: n.x, z: n.z, r: 2.6, t: 1.3, T: 1.3, hit: 38, end: 'slam' }); z.sl = 1; }
+      if (n && z.cd <= 0 && nd < 7) { z.cd = 5; this.E.push({ id: this.id++, k: 'aim', x: n.x, z: n.z, r: 2.6, t: 1.3, T: 1.3, hit: 38, pow: 3, end: 'slam' }); z.sl = 1; }
       if (n && nd > 2.5) go(n.x - z.x, n.z - z.z, v); return;
     }
     const F = this.F1, fd = F ? F[(z.z | 0) * MAP.W + (z.x | 0)] : 1e9, fast = z.call > this.t ? 1.35 : 1, see = z.call > this.t ? 26 : this.stage > 2 ? 24 : 13;
     if (n && fd < see) {
       if (z.k === 'late' && nd < 6.5 && nd > 1.5 && z.cd <= 0 && this.clearLine(z, n)) { z.st = 'aim'; z.t = 0; z.dir = Math.atan2(n.x - z.x, n.z - z.z); return; }
       if (z.k === 'tray' && nd < 7.5 && z.cd <= 0) { z.st = 'cast'; z.t = 0; z.ct = 0.7; z.cn = 3.2; z.dir = Math.atan2(n.x - z.x, n.z - z.z); this.E.push({ id: this.id++, k: 'aim', x: n.x, z: n.z, r: 1.3, t: 1.25, T: 1.25, hit: 20, slow: 1, end: 'broc' }); this.fx('throw', z.x, z.z, z.id); return; }
-      if (z.k === 'quilt' && nd < 2.6 && z.cd <= 0) { z.st = 'cast'; z.t = 0; z.ct = 1.1; z.cn = 4; this.E.push({ id: this.id++, k: 'aim', x: z.x, z: z.z, r: 2.6, t: 1.05, T: 1.05, hit: 34, end: 'slam' }); return; }
+      if (z.k === 'quilt' && nd < 2.6 && z.cd <= 0) { z.st = 'cast'; z.t = 0; z.ct = 1.1; z.cn = 4; this.E.push({ id: this.id++, k: 'aim', x: z.x, z: z.z, r: 2.6, t: 1.05, T: 1.05, hit: 24, quilt: 1, end: 'slam' }); return; }
       if (z.k === 'alarm' && nd < 8 && z.cd <= 0) { z.st = 'cast'; z.t = 0; z.ct = 1.4; z.cn = 9; this.fx('ring', z.x, z.z); for (const q of this.Z) if (Math.hypot(q.x - z.x, q.z - z.z) < 15) q.call = this.t + 6; return; }
-      if (nd < 0.95) { z.dir = Math.atan2(n.x - z.x, n.z - z.z); this.drowse(n, 24 * dt); if (z.cd <= 0) { z.cd = 1.2; this.fx('hug', n.x, n.z, n.num); } return; }
+      if (nd < 1.05) {
+        z.dir = Math.atan2(n.x - z.x, n.z - z.z); if (z.cd > 0) return;
+        if (z.k === 'pillow' && !n.grab && n.inv <= 0) { n.grab = z.id; n.gr = 0; z.st = 'hold'; z.t = 0; z.who = n.num; this.fx('hug', n.x, n.z, n.num); }
+        else if (z.k !== 'pillow') { z.st = 'swing'; z.t = 0; } return;
+      }
       if (z.k === 'tray' && nd < 4) return;
       let d = nd < 2.2 && this.clearLine(z, n) ? [n.x - z.x, n.z - z.z] : MAP.steer(F, z.x, z.z); if (d) { for (const q of this.Z) { if (q === z) continue; const ax = z.x - q.x, az = z.z - q.z, L = Math.hypot(ax, az); if (L < 0.9 && L > 0.01) d = [d[0] + ax / L * 0.6, d[1] + az / L * 0.6]; } go(d[0], d[1], v * fast * (z.slip > 0 ? 0.6 : 1)); }
     } else { z.w -= dt; if (z.w <= 0) { z.w = 2 + Math.random() * 3; z.wd = Math.random() < 0.3 ? null : Math.random() * 6.28; } if (z.wd != null && go(Math.sin(z.wd), Math.cos(z.wd), v * 0.4)) z.wd += 2; }
@@ -272,7 +309,7 @@ class Host {
       const b = this.boss, shut = b.st === 'shut';
       for (const q of this.pads) { const on = W.filter(p => Math.hypot(p.x - q.x, p.z - q.z) < 1.9); q.on = on.length; if (shut) { q.v = on.length >= this.need ? Math.min(1, q.v + dt / 5) : Math.max(0, q.v - dt / 8); if (on.length >= this.need) on.forEach(p => { p.st.pad += dt; }); } }
       const all = this.pads.filter(q => q.v >= 1).length >= Math.min(3, A.length); this.done = this.pads.filter(q => q.v >= 1).length;
-      if (shut && all) { b.st = 'openD'; b.t = 0; this.fx('bell', b.x, b.z); this.say('문이 열렸다! 모두 깨우기 버튼을 눌러요!'); }
+      if (shut && all) { b.st = 'openD'; b.t = 0; this.fx('bell', b.x, b.z); this.say('문이 열렸다! 모두 달려들어 때려요!'); }
     } else {
       if (!this.ready) { this.done = 0; this.need = A.length; if (this.t - this.st > this.wait) { this.ready = true; this.st4 = this.t; this.fx('bell', 91, 17); this.say('버스 문이 열렸어요! 잠든 친구까지 모두 태워요!'); } return; }
       const inb = A.filter(p => !p.out && MAP.inBoard(p.x, p.z)); this.done = inb.length; this.need = A.length; const left = this.bus - (this.t - this.st4);
@@ -286,6 +323,7 @@ class Host {
       else {
         const s = this.act.filter(q => q.out && Math.hypot(q.x - p.x, q.z - p.z) < (this.stage === 4 ? 14 : 9)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
         if (s && (i % 3 || this.stage === 4)) g = [[s.x, s.z]];
+        else if (!p.w && this.stage !== 3 && this.B.some(b => Math.hypot(b.x - p.x, b.z - p.z) < 6)) { const b = this.B.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 6); g = [[b.x, b.z]]; }
         else if (MAP.zoneOf(p.x) < this.stage) g = [[MAP.start[this.stage][0], MAP.start[this.stage][1]]];
         else if (this.stage === 1) g = p.key ? [[29, 16 + i % 5]] : this.keys.length ? this.keys.filter((k, j) => (j + i) % 2 === 0 || this.keys.length < 3).map(k => [k.x, k.z]) : [[26, 16 + i % 4]];
         else if (this.stage === 2) { const q = this.pads.filter(a => a.v < 1); if (q.length) g = [[q[i % q.length].x, q[i % q.length].z]]; }
@@ -295,6 +333,7 @@ class Host {
       p.goal = g && g[0]; p.f = g ? MAP.field(g, o) : null;
     }
     const z = this.Z.filter(q => Math.hypot(q.x - p.x, q.z - p.z) < (q.k === 'locker' ? 2.7 : 1.8))[0]; p.mv = 0;
+    if (p.grab || p.blind > 0) { if (Math.random() < 0.12) this.attack(p); if (p.grab) return; }
     if (!p.out && z && !(z.k === 'locker' && z.st === 'shut')) { p.dir = Math.atan2(z.x - p.x, z.z - p.z); if (p.ac <= 0 && Math.random() < 0.12) this.attack(p); }
     if (!p.out && p.cd <= 0 && Math.random() < 0.02 && this.Z.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 4)) this.skill(p);
     if (!p.f || (z && !p.out && i3(p.num) && z.k !== 'locker')) return;
@@ -305,9 +344,10 @@ class Host {
   }
   push(force) {
     const r = v => Math.round(v * 20), s = { p: this.phase, s: this.stage, o: this.open, t: Math.round(this.t), q: this.paused ? 1 : 0, d: [this.done || 0, this.need || 0], m: this.msg };
-    s.l = this.act.map(p => PK.e(p.num, 1) + PK.e(r(p.x), 2) + PK.e(r(p.z), 2) + PK.d(p.dir) + PK.e((p.out ? 1 : 0) | (p.haste > 0 ? 2 : 0) | (p.slow > 0 ? 4 : 0) | (p.key ? 8 : 0) | (p.map > 0 ? 16 : 0) | (p.mv ? 32 : 0) | (p.anim > 0 ? 64 : 0), 2) + PK.e(p.sleep * 0.9, 1) + PK.e(p.tp % 90, 1) + PK.e(Math.min(10, p.wk * 10), 1)).join('');
-    s.z = this.Z.map(z => PK.e(z.id % 8000, 2) + PK.e(ZK.indexOf(z.k), 1) + PK.e(r(z.x), 2) + PK.e(r(z.z), 2) + PK.d(z.dir) + PK.e(z.stun > 0 ? 5 : z.st === 'aim' ? 2 : z.st === 'dash' ? 3 : z.st === 'cast' ? 4 : z.st === 'openD' ? 6 : z.mv ? 1 : 0, 1) + PK.e(Math.ceil(z.hp / z.max * 20), 1)).join('');
+    s.l = this.act.map(p => PK.e(p.num, 1) + PK.e(r(p.x), 2) + PK.e(r(p.z), 2) + PK.d(p.dir) + PK.e((p.out ? 1 : 0) | (p.haste > 0 ? 2 : 0) | (p.slow > 0 ? 4 : 0) | (p.key ? 8 : 0) | (p.map > 0 ? 16 : 0) | (p.mv ? 32 : 0) | (p.anim > 0 ? 64 : 0) | (p.grab ? 128 : 0) | (p.blind > 0 ? 256 : 0), 2) + PK.e(p.sleep * 0.9, 1) + PK.e(p.tp % 90, 1) + PK.e(Math.min(10, p.grab ? p.gr / 6 * 10 : p.wk * 10), 1) + PK.e(p.w, 1) + PK.e(p.u, 1)).join('');
+    s.z = this.Z.map(z => PK.e(z.id % 8000, 2) + PK.e(ZK.indexOf(z.k), 1) + PK.e(r(z.x), 2) + PK.e(r(z.z), 2) + PK.d(z.dir) + PK.e(z.stun > 0 ? 5 : z.st === 'aim' ? 2 : z.st === 'dash' ? 3 : z.st === 'cast' || z.st === 'swing' ? 4 : z.st === 'hold' ? 7 : z.st === 'openD' ? 6 : z.mv ? 1 : 0, 1) + PK.e(Math.ceil(z.hp / z.max * 20), 1)).join('');
     if (this.keys.length) s.k = this.keys.map(k => [r(k.x), r(k.z)]);
+    if (this.B.length) s.w = this.B.map(b => [r(b.x), r(b.z), b.k]);
     if (this.pads.length) s.a = this.pads.map(q => [Math.round(q.v * 100), q.on]);
     if (this.E.length) s.e = this.E.map(e => [e.id, e.k[0], r(e.x), r(e.z), r(e.r), Math.round(e.t * 10), Math.round((e.T || 0) * 10)]);
     if (this.F.length) s.f = this.F.map(f => [f.id, f.k, r(f.x), r(f.z), f.v]);
@@ -317,13 +357,13 @@ class Host {
   }
 }
 const i3 = n => n % 3 === 0;
-if (typeof module !== 'undefined') module.exports = { MAP, Host, RULE, ZK, SK, PK };
+if (typeof module !== 'undefined') module.exports = { MAP, Host, RULE, ZK, SK, PK, WP };
 
 /* 지금 할 일 한 줄과 진행 막대(0~1) */
 const MIS = s => {
   const [a, b] = s.d;
   if (s.s === 1) return [`열쇠를 문으로! ${a}/${b}`, a / b];
   if (s.s === 2) { const v = (s.a || []).reduce((q, w) => q + w[0], 0) / 400; return [`전등 스위치를 ${b}명씩 함께 밟기 ${a}/4`, v]; }
-  if (s.s === 3) return [s.a && a >= Math.min(3, s.a.length) ? '문이 열렸다! 깨우기!' : `종 세 개를 ${b}명씩 동시에 울리기`, s.a ? s.a.reduce((q, w) => q + w[0], 0) / 300 : 0];
+  if (s.s === 3) return [s.a && a >= Math.min(3, s.a.length) ? '문이 열렸다! 지금 때려요!' : `종 세 개를 ${b}명씩 동시에 울리기`, s.a ? s.a.reduce((q, w) => q + w[0], 0) / 300 : 0];
   return s.b < 0 ? [`버스 문이 열릴 때까지 ${-s.b}초 버티기`, 1 + s.b / 45] : [`모두 버스로! ${a}/${b}명, ${s.b}초 남음`, a / b];
 };

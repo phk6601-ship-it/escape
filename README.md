@@ -14,4 +14,4 @@ Firebase는 paperboom 프로젝트의 `gbescape` 칸만 씁니다. 규칙의 `ru
 
     "gbescape": { ".read": "auth != null", ".write": "auth != null" }
 
-난이도와 숫자는 `world.js`의 `RULE`에서 바꿉니다.
+난이도와 숫자는 `world.js`의 `RULE`, 무기는 `WP`에서 바꿉니다.
