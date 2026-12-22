@@ -157,7 +157,7 @@ class Host {
     }
     if (s === 4) { this.bus = D.bus; this.wait = 45; this.ready = false; this.say('버스가 시동을 걸고 있어요. 문이 열릴 때까지 서로 지켜요!'); }
   }
-  spot(far) { const [x, z, w, h] = MAP.zones[this.stage]; for (let i = 0; i < 30; i++) { const a = x + Math.random() * w, b = z + Math.random() * h; if (!MAP.hit(a, b, 0.6, this.open) && !MAP.inBoard(a, b) && !this.B.some(q => Math.hypot(q.x - a, q.z - b) < 6) && !this.act.some(p => Math.hypot(p.x - a, p.z - b) < far)) return [a, b]; } return null; }
+  spot(far) { const [x, z, w, h] = MAP.zones[this.stage]; for (let i = 0; i < 30; i++) { const a = Math.floor(x + Math.random() * w) + 0.5, b = Math.floor(z + Math.random() * h) + 0.5; if (!MAP.hit(a, b, 0.45, this.open) && !MAP.inBoard(a, b) && !this.B.some(q => Math.hypot(q.x - a, q.z - b) < 6) && !this.act.some(p => Math.hypot(p.x - a, p.z - b) < far)) return [a, b]; } return null; }
   quota() { const n = this.act.length, b = { 1: [5, 0.3], 2: [6, 0.34], 3: [3, 0.22], 4: [7, 0.36] }[this.stage]; return Math.min(20, Math.round((b[0] + n * b[1]) * this.D.n * (n < 4 ? 0.6 : 1))); }
   spawn() {
     const [x, z, w, h] = MAP.zones[this.stage], P = this.awake, m = RULE.mix[this.stage]; let k = 'pillow', r = Math.random() * Object.values(m).reduce((a, b) => a + b, 0);
@@ -181,6 +181,7 @@ class Host {
   }
   wakeup(p, by) { p.out = false; p.sleep = 20; p.inv = 2.5; p.wk = 0; if (by) by.forEach(q => q.st.friend++); this.fx('friend', p.x, p.z, p.num); }
   hurt(z, v, p, kb = 0, from = p) {
+    if (!this.Z.includes(z)) return;
     if (z.k === 'locker' && z.st === 'shut') { this.fx('clang', z.x, z.z); return; }
     z.hp -= v; this.fx('hit', z.x, z.z, (z.id % 8000) * 1000 + v * 100 + (p ? p.num : 0));
     if (z.k !== 'locker') {
@@ -247,7 +248,7 @@ class Host {
         if (p.wk >= 1) this.wakeup(p, near); else if (p.outT > 40) this.wakeup(p);
       }
     }
-    for (let i = this.E.length - 1; i >= 0; i--) { const e = this.E[i]; e.t -= dt; if (e.t <= 0) { this.E.splice(i, 1); if (e.k === 'water') { this.fx('splash', e.x, e.z, e.r); for (const z of [...this.Z]) if (Math.hypot(z.x - e.x, z.z - e.z) < e.r + (z.k === 'locker' ? 0.8 : 0)) this.hurt(z, WP[3].dmg, e.by, WP[3].kb, e); continue; } if (e.hit) { for (const p of W) if (Math.hypot(p.x - e.x, p.z - e.z) < e.r && this.drowse(p, e.hit, true, e, e.pow || 1)) { if (e.slow) p.slow = 2.5; if (e.quilt && !p.out) p.blind = 5; } this.fx(e.end || 'boom', e.x, e.z, e.r); } } }
+    for (const e of [...this.E]) { const i = this.E.indexOf(e); if (i < 0) break; e.t -= dt; if (e.t <= 0) { this.E.splice(i, 1); if (e.k === 'water') { this.fx('splash', e.x, e.z, e.r); for (const z of [...this.Z]) if (Math.hypot(z.x - e.x, z.z - e.z) < e.r + (z.k === 'locker' ? 0.8 : 0)) this.hurt(z, WP[3].dmg, e.by, WP[3].kb, e); continue; } if (e.hit) { for (const p of W) if (Math.hypot(p.x - e.x, p.z - e.z) < e.r && this.drowse(p, e.hit, true, e, e.pow || 1)) { if (e.slow) p.slow = 2.5; if (e.quilt && !p.out) p.blind = 5; } this.fx(e.end || 'boom', e.x, e.z, e.r); } } }
     this.F = this.F.filter(f => this.t - f.t < 0.5);
     /* 무기 상자 */
     this.boxT -= dt; if (this.boxT <= 0 && this.B.length < Math.min(6, 2 + Math.round(A.length / 6))) { this.boxT = this.t - this.st < 1 ? 0 : 7; const o = this.spot(3); if (o) this.B.push({ x: o[0], z: o[1], k: 1 + (Math.random() * 3 | 0) }); }
@@ -323,7 +324,7 @@ class Host {
       else {
         const s = this.act.filter(q => q.out && Math.hypot(q.x - p.x, q.z - p.z) < (this.stage === 4 ? 14 : 9)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
         if (s && (i % 3 || this.stage === 4)) g = [[s.x, s.z]];
-        else if (!p.w && this.stage !== 3 && this.B.some(b => Math.hypot(b.x - p.x, b.z - p.z) < 6)) { const b = this.B.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 6); g = [[b.x, b.z]]; }
+        else if (!p.w && !p.key && this.stage !== 3 && this.B.some(b => Math.hypot(b.x - p.x, b.z - p.z) < 6)) { const b = this.B.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 6); g = [[b.x, b.z]]; }
         else if (MAP.zoneOf(p.x) < this.stage) g = [[MAP.start[this.stage][0], MAP.start[this.stage][1]]];
         else if (this.stage === 1) g = p.key ? [[29, 16 + i % 5]] : this.keys.length ? this.keys.filter((k, j) => (j + i) % 2 === 0 || this.keys.length < 3).map(k => [k.x, k.z]) : [[26, 16 + i % 4]];
         else if (this.stage === 2) { const q = this.pads.filter(a => a.v < 1); if (q.length) g = [[q[i % q.length].x, q[i % q.length].z]]; }
