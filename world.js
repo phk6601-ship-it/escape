@@ -115,13 +115,13 @@ class Host {
   constructor(net, onLog) {
     this.net = net; this.P = new Map(); this.Z = []; this.E = []; this.F = []; this.id = 1; this.phase = 'lobby'; this.stage = 1; this.open = 0; this.t = 0; this.keys = []; this.pads = []; this.B = []; this.paused = false; this.locked = true;
     this.opt = { diff: 'normal', bots: 0 }; this.msg = [0, '']; this.sendT = 0; this.fieldT = 0; this.last = performance.now(); this.onEnd = null; this.result = null;
-    net.child('who', (k, v) => this.who(+k, v)); net.child('in', (k, v) => this.input(+k, v));
+    net.child('tm', (k, v) => { TM[k] = v ?? undefined; const p = this.P.get(+k); if (p && !p.bot) p.tm = teamOf(+k); }); net.child('who', (k, v) => this.who(+k, v)); net.child('in', (k, v) => this.input(+k, v));
   }
   who(num, v) {
     if (!v) { this.P.delete(num); return; }
     let p = this.P.get(num);
     if (!p) { p = { num, x: 0, z: 0, dir: 0, mv: 0, sleep: 0, out: false, wk: 0, key: 0, tp: 1, a: -1, s: -1, cd: 0, ac: 0, haste: 0, slow: 0, inv: 0, calm: 0, st: { friend: 0, zombie: 0, key: 0, pad: 0 }, bot: !!v.bot, seen: 0, outT: 0, anim: 0, w: 0, u: 0, grab: 0, gr: 0, blind: 0 }; this.P.set(num, p); this.place(p, this.stage); }
-    p.n = v.n; p.c = v.c; p.tm = v.tm; p.on = v.on !== false;
+    p.n = v.n; p.c = v.c; p.tm = teamOf(num, v); p.on = v.on !== false;
   }
   input(num, s) {
     const p = this.P.get(num); if (!p || p.bot || !s) return;
@@ -138,7 +138,7 @@ class Host {
   fx(k, x, z, v = 0) { this.F.push({ id: this.id++, k, x, z, v, t: this.t }); }
   setBots(n) {
     for (const p of [...this.P.values()]) if (p.bot) this.net.set('who/' + p.num, null);
-    for (let i = 0; i < n; i++) this.net.set('who/' + (31 + i), { n: BOTN[i % 24], c: SK[(i + 1) % 6], tm: i % 6, on: true, bot: true });
+    for (let i = 0; i < n; i++) this.net.set('who/' + (31 + i), { n: BOTN[i % 24], c: SK[(i + 1) % 6], tm: i % (this.opt.g || 6), on: true, bot: true });
   }
   start(opt) {
     Object.assign(this.opt, opt); this.phase = 'play'; this.t = 0; this.result = null; this.paused = false; this.fails = 0;

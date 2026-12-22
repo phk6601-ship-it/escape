@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>강북 탈출대 선생님 화면</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
 #top{position:absolute;left:12px;top:12px;z-index:6}#top .j{font-size:24px;background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 16px}
 #tools{position:absolute;right:12px;top:12px;z-index:6}
 #op[aria-pressed=true]{background:var(--mint);color:var(--ink)}#op[aria-pressed=false]{background:var(--red);color:#fff}
-#lob{position:absolute;inset:76px 16px 16px;z-index:5;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px}#lob .card{overflow:auto}
-#lob h2{font-size:34px}#lob h3{font-size:22px;margin:16px 0 8px}#addr{font:400 clamp(20px,2.2vw,32px)/1.25 Jua,sans-serif;overflow-wrap:anywhere;background:var(--sun);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;margin:10px 0;user-select:text;-webkit-user-select:text}
-#mates{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.mt{position:relative;border:3px solid var(--ink);border-radius:14px;text-align:center;font:400 18px/1.2 Jua,sans-serif;padding:2px 4px 7px;background:#fff}.mt img{height:74px;display:block;margin:auto}.mt button{position:absolute;right:-6px;top:-8px;min-height:32px;width:32px;padding:0;border-radius:50%;font-size:17px}.mt.off{opacity:.45}
+#lob{position:absolute;inset:76px 16px 16px;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}#lob .card{overflow:auto}
+#lob h2{font-size:26px;white-space:nowrap}.ad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}#lob h3{font-size:22px;margin:16px 0 8px}#addr{font:400 clamp(20px,2.2vw,32px)/1.25 Jua,sans-serif;overflow-wrap:anywhere;background:var(--sun);border:3px solid var(--ink);border-radius:14px;padding:6px 14px;user-select:text;-webkit-user-select:text}
+#mates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.gr{border:3px solid var(--ink);border-radius:16px;padding:4px 8px 9px;min-height:110px;cursor:pointer}.gr h4{font:400 21px/1.3 Jua,sans-serif;margin:0 0 5px;display:flex;justify-content:space-between}.gr.aim{outline:4px dashed var(--ink);outline-offset:2px}.gr>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.mt{display:flex;align-items:center;gap:3px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);height:38px;font:400 18px/1.1 Jua,sans-serif;cursor:grab;padding-left:3px}.mt img{height:36px}@media(max-width:1500px){.mt img{display:none}.mt{padding-left:8px}}.mt span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mt button{min-height:0;height:26px;width:20px;padding:0;border:0;background:none;font-size:18px}.mt.off{background:rgba(255,253,242,.45);border-style:dashed;padding-left:9px}.mt.sel{background:var(--ink);color:var(--paper);box-shadow:0 0 0 4px var(--red)}.mt.sel button{color:var(--paper)}
+#gl{margin:10px 0 0}#gt{min-height:1.5em;margin-top:8px}
 #ctrl{position:absolute;right:12px;bottom:14px;z-index:6;background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:8px 12px;justify-content:center;width:max-content;max-width:calc(100vw - min(330px,26vw) - 40px)}
 #mission{top:12px}#mission b{font-size:clamp(20px,2.4vw,34px)}#toast{top:118px;font-size:clamp(20px,2.4vw,34px)}
 #mm{position:absolute;left:12px;bottom:14px;width:min(330px,26vw);aspect-ratio:100/36;border:4px solid var(--ink);border-radius:12px;background:#fff;z-index:5}
@@ -31,18 +33,18 @@
     <div id="pz" class="tag j" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:60px" hidden>잠깐 멈춤</div>
     <div id="ctrl" class="row"><button id="pa">멈춤</button><button id="cm">보기: 자동</button><button id="nx">다음 단계로</button><button id="rs">이 단계 다시</button><button id="qt">끝내기</button></div></div>
   <div id="lob" hidden>
-    <div class="card"><h2 id="lh"></h2><div id="addr"></div><p id="rules" role="alert"></p><h3 id="ln">들어온 친구 0명</h3><div id="mates"></div></div>
+    <div class="card"><div class="ad"><h2 id="lh"></h2><div id="addr"></div></div><p id="rules" role="alert"></p><h3 id="ln">들어온 친구 0명</h3><div class="row" id="gl"><button id="mix" style="background:var(--sun)">모둠 섞기</button><button id="und" disabled>되돌리기</button><span class="j" style="margin-left:6px">모둠 수</span><span class="row" id="gn"></span></div><p id="gt" role="status"></p><div id="mates"></div></div>
     <div class="card"><button class="go" id="go" style="width:100%">출발!</button><h3>난이도</h3><div class="row" id="df"></div><h3>AI 친구 넣기</h3><div class="row" id="bt"></div><p style="margin-top:6px">인원이 적을 때 함께 도와주는 친구예요.</p><h3>우리 반 기록</h3><ol id="recs"></ol><p id="rn0">아직 기록이 없어요.</p><button id="rc" style="margin-top:10px" hidden>기록 지우기</button></div>
   </div>
   <div id="end" hidden><div class="card"><h2 id="et"></h2><div class="stars" id="es"></div><p id="ed"></p><div class="aw" id="ea"></div><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="again">한 번 더</button></div></div></div>
 </div>
 <div class="page" id="gate"><form id="gf" style="max-width:560px;margin:10vh auto;text-align:center;display:grid;gap:16px"><h1 style="font-size:44px">강북 탈출대 선생님 화면</h1><div class="row" id="bans" style="justify-content:center"></div><input type="tel" id="pw" placeholder="확인 번호" autocomplete="off" aria-label="확인 번호"><button class="go">열기</button><p id="ge" role="alert" style="color:#b3262b;min-height:1.5em"></p></form></div>
-<script src="three.min.js?v=3"></script><script src="characters.js?v=3"></script><script src="world.js?v=3"></script><script src="net.js?v=3"></script><script src="view.js?v=3"></script>
+<script src="three.min.js?v=4"></script><script src="characters.js?v=4"></script><script src="world.js?v=4"></script><script src="net.js?v=4"></script><script src="view.js?v=4"></script>
 <script>
 {
 const $ = i => document.getElementById(i), Qs = new URLSearchParams(location.search), DEMO = Qs.has('demo'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let ban = +Qs.get('ban') || 0, net, host, view, who = {}, S = null, L = [], open = false, faces = {}, recs = {}, msgId = 0, camM = 0, cam = { x: 14, z: 18, d: 30, sp: 2.2 };
-const opt = Object.assign({ diff: 'normal', bots: 0 }, LS.get('opt') || {});
+const opt = Object.assign({ diff: 'normal', bots: 0, g: 6 }, LS.get('opt') || {});
 const DN = { easy: '쉬움', normal: '보통', hard: '어려움' };
 const bans = () => { $('bans').innerHTML = [1, 2, 3, 4, 5].map(b => `<button type="button" data-b="${b}" aria-pressed="${b === ban}">6-${b}</button>`).join(''); };
 bans(); $('bans').onclick = e => { if (e.target.dataset.b) { ban = +e.target.dataset.b; bans(); } };
@@ -52,8 +54,8 @@ $('gf').onsubmit = async e => {
   net = DEMO ? new NetLocal(ban) : new NetFire(ban); net.err = x => { $('rules').textContent = 'Firebase 규칙에 gbescape 칸이 없거나 권한이 없어요.'; console.error(x); };
   try { await net.open(); } catch (x) { console.error(x); $('ge').textContent = '인터넷에 연결하지 못했어요. 다시 눌러 주세요.'; return; }
   faces = View.faces(); view = new View($('v'), $('stage')); view.look.d = 34; Qs.set('ban', ban); history.replaceState(null, '', '?' + Qs.toString().replace('demo=', 'demo'));
-  host = new Host(net); host.locked = true; host.onEnd = r => { const k = String(Date.now()); net.set('rec/' + k, { ok: r.ok, all: r.all, sec: r.sec, star: r.star, diff: r.diff }); };
-  net.child('who', (k, v) => { if (v) who[k] = v; else delete who[k]; view.who = who; lobby(); }); net.child('rec', (k, v) => { if (v) recs[k] = v; else delete recs[k]; record(); });
+  host = new Host(net); host.locked = true; host.opt.g = opt.g; host.onEnd = r => { const k = String(Date.now()); net.set('rec/' + k, { ok: r.ok, all: r.all, sec: r.sec, star: r.star, diff: r.diff }); };
+  net.child('tm', (k, v) => { TM[k] = v ?? undefined; if (who[k]) who[k].tm = teamOf(+k, who[k]); lobby(); }); net.child('who', (k, v) => { if (v && +k > MAXN && !v.bot) { net.set('who/' + k, null); return; } if (v) who[k] = { ...v, tm: teamOf(+k, v) }; else delete who[k]; view.who = who; lobby(); }); net.child('rec', (k, v) => { if (v) recs[k] = v; else delete recs[k]; record(); });
   for (const k in who) if (who[k].bot) net.set('who/' + k, null);
   net.on('snap', j => { if (j) snap(JSON.parse(j)); }); net.link(v => { if (v) lockSet(open); });
   $('gate').hidden = true; $('top').hidden = $('tools').hidden = false; $('tt').textContent = `6학년 ${ban}반`; ui(); host.lobby();
@@ -63,11 +65,35 @@ $('gf').onsubmit = async e => {
 /* 잠금: 이 화면이 꺼지거나 인터넷이 끊기면 저절로 잠긴다 */
 function lockSet(v) { open = v; host.locked = !v; host.last = performance.now(); if (v) { net.bye('ctl', { open: false, at: 0 }); net.set('ctl', { open: true, at: net.now() }); } else net.set('ctl', { open: false, at: 0 }); $('op').setAttribute('aria-pressed', v); $('op').textContent = v ? '열림 (눌러서 잠그기)' : '잠김 (눌러서 열기)'; }
 $('op').onclick = () => lockSet(!open);
-function ui() { $('df').innerHTML = Object.keys(DN).map(k => `<button data-v="${k}" aria-pressed="${opt.diff === k}">${DN[k]}</button>`).join(''); $('bt').innerHTML = [0, 5, 10, 15, 20].map(n => `<button data-v="${n}" aria-pressed="${opt.bots === n}">${n ? n + '명' : '없음'}</button>`).join(''); $('lh').textContent = '이 주소로 들어와요'; $('addr').textContent = location.href.replace(/teacher\.html.*/, '') + `?ban=${ban}` + (DEMO ? '&demo' : ''); }
+function ui() { $('gn').innerHTML = [3, 4, 5, 6].map(n => `<button data-v="${n}" aria-pressed="${opt.g === n}">${n}</button>`).join(''); $('df').innerHTML = Object.keys(DN).map(k => `<button data-v="${k}" aria-pressed="${opt.diff === k}">${DN[k]}</button>`).join(''); $('bt').innerHTML = [0, 5, 10, 15, 20].map(n => `<button data-v="${n}" aria-pressed="${opt.bots === n}">${n ? n + '명' : '없음'}</button>`).join(''); $('lh').textContent = '이 주소로 들어와요'; $('addr').textContent = location.href.replace(/teacher\.html.*/, '') + `?ban=${ban}` + (DEMO ? '&demo' : ''); }
 $('df').onclick = e => { if (e.target.dataset.v) { opt.diff = e.target.dataset.v; LS.set('opt', opt); ui(); } };
 $('bt').onclick = e => { if (e.target.dataset.v) { opt.bots = +e.target.dataset.v; LS.set('opt', opt); ui(); host.setBots(opt.bots); } };
-function lobby() { const a = Object.entries(who), n = a.filter(([, w]) => w.on !== false).length; $('ln').textContent = `들어온 친구 ${n}명`; $('go').disabled = !n; $('mates').innerHTML = a.sort((p, q) => p[0] - q[0]).map(([k, w]) => `<div class="mt ${w.on === false ? 'off' : ''}" style="background:${GB.TEAMS[w.tm] ? GB.TEAMS[w.tm].c : '#fff'}"><img alt="" src="${faces[w.c] || ''}">${w.bot ? 'AI' : k} ${esc(w.n)}<button data-x="${k}" aria-label="${esc(w.n)} 내보내기">×</button></div>`).join(''); }
-$('mates').onclick = e => { const k = e.target.dataset.x; if (k) { net.set('in/' + k, null); net.set('who/' + k, null); } };
+/* 모둠 정하기: 섞기, 눌러서 옮기기(친구 → 모둠), 바꾸기(친구 → 친구), 끌어다 놓기 */
+let sel = 0, undo = null, lbT = 0;
+const teamNow = () => ({ tm: Object.fromEntries(Array.from({ length: MAXN }, (_, i) => [i + 1, teamOf(i + 1)])), bot: Object.fromEntries(Object.entries(who).filter(([, w]) => w.bot).map(([k, w]) => [k, w.tm])), g: opt.g });
+const keep = () => { undo = teamNow(); $('und').disabled = false; };
+const put = (k, t) => { if (who[k] && who[k].bot) net.set('who/' + k, { ...who[k], tm: t }); else net.set('tm/' + k, t); };
+const nameOf = k => who[k] ? who[k].n : k + '번';
+function lobby() { if (!lbT) lbT = setTimeout(() => { lbT = 0; drawLobby(); }, 30); }
+function drawLobby() {
+  const n = Object.values(who).filter(w => w.on !== false).length; $('ln').textContent = `들어온 친구 ${n}명`; $('go').disabled = !n;
+  const G = GB.TEAMS.map(() => []); for (let k = 1; k <= MAXN; k++) G[teamOf(k)].push(k); for (const k in who) if (who[k].bot) G[who[k].tm].push(+k);
+  $('mates').innerHTML = G.map((a, i) => i < opt.g || a.length ? `<div class="gr" data-g="${i}" style="background:${GB.TEAMS[i].c}"><h4><span>${i + 1}모둠</span><span>${a.filter(k => who[k] && who[k].on !== false).length}명</span></h4><div>${a.sort((p, q) => (who[q] ? 1 : 0) - (who[p] ? 1 : 0) || p - q).map(k => { const w = who[k], on = w && w.on !== false; return `<div class="mt ${on ? '' : 'off'} ${sel === k ? 'sel' : ''}" draggable="true" data-k="${k}">${w ? `<img alt="" src="${faces[w.c] || ''}">` : ''}<span>${w ? (w.bot ? 'AI' : k) + ' ' + esc(w.n) : k + '번'}</span>${w ? `<button data-x="${k}" aria-label="${esc(w.n)} 내보내기">×</button>` : ''}</div>`; }).join('')}</div></div>` : '').join('');
+  $('gt').textContent = sel ? `${nameOf(sel)}: 옮길 모둠을 누르거나, 바꿀 친구를 눌러요.` : '친구를 누르거나 끌어서 모둠을 옮길 수 있어요. 흐린 번호는 아직 안 들어온 친구예요.';
+}
+$('mix').onclick = () => { keep(); sel = 0; mixTeams(net, who, opt.g); };
+$('gn').onclick = e => { const v = +e.target.dataset.v; if (!v || v === opt.g) return; keep(); opt.g = host.opt.g = v; LS.set('opt', opt); sel = 0; ui(); mixTeams(net, who, v); };
+$('und').onclick = () => { if (!undo) return; const u = undo; undo = null; $('und').disabled = true; opt.g = host.opt.g = u.g; LS.set('opt', opt); ui(); for (const k in u.tm) net.set('tm/' + k, u.tm[k]); for (const k in u.bot) if (who[k]) put(k, u.bot[k]); };
+function move(k, g, other) { const from = teamOf(k, who[k]); if (from === g) return; keep(); put(k, g); if (other) put(other, from); }
+$('mates').onclick = e => {
+  const x = e.target.dataset.x; if (x) { if (sel === +x) sel = 0; net.set('in/' + x, null); net.set('who/' + x, null); return; }
+  const c = e.target.closest('.mt'), g = e.target.closest('.gr'); if (!g) return; const k = c ? +c.dataset.k : 0, t = +g.dataset.g;
+  if (!sel) sel = k; else if (k === sel) sel = 0; else if (k && teamOf(sel, who[sel]) === t) sel = k; else { move(sel, t, k); sel = 0; } lobby();
+};
+let drag = 0; $('mates').ondragstart = e => { const c = e.target.closest('.mt'); if (!c) return; drag = +c.dataset.k; e.dataTransfer.setData('text/plain', String(drag)); e.dataTransfer.effectAllowed = 'move'; };
+$('mates').ondragover = e => { const g = e.target.closest('.gr'); if (!drag || !g) return; e.preventDefault(); if (!g.classList.contains('aim')) { document.querySelectorAll('.gr.aim').forEach(q => q.classList.remove('aim')); g.classList.add('aim'); } };
+$('mates').ondrop = e => { const g = e.target.closest('.gr'); if (!drag || !g) return; e.preventDefault(); move(drag, +g.dataset.g); drag = 0; sel = 0; lobby(); };
+$('mates').ondragend = () => { drag = 0; document.querySelectorAll('.gr.aim').forEach(q => q.classList.remove('aim')); };
 function record() { const a = Object.values(recs).sort((p, q) => q.star - p.star || q.ok / q.all - p.ok / p.all || p.sec - q.sec).slice(0, 5); $('rn0').hidden = a.length > 0; $('rc').hidden = !a.length; $('recs').innerHTML = a.map(r => `<li>${'★'.repeat(r.star) || '다시 도전'} ${r.ok}/${r.all}명, ${r.sec / 60 | 0}분 ${r.sec % 60}초 (${DN[r.diff] || ''})</li>`).join(''); }
 let rcT = 0; $('rc').onclick = () => { if (Date.now() - rcT > 3000) { rcT = Date.now(); $('rc').textContent = '한 번 더 누르면 지워져요'; setTimeout(() => { $('rc').textContent = '기록 지우기'; }, 3000); return; } Object.keys(recs).forEach(k => net.set('rec/' + k, null)); };
 $('go').onclick = () => { SND.wake(); if (!open) lockSet(true); host.start({ diff: opt.diff }); };

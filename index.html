@@ -6,12 +6,11 @@
 <title>강북 탈출대</title>
 <meta name="claude:search" content="학생들이 함께 졸음 좀비를 깨우며 학교를 탈출하는 3D 협동 게임. 동아리 캐릭터 여섯 가지 중 하나를 골라 열쇠 찾기, 전등 켜기, 사물함 대장 깨우기, 버스 타기 네 단계를 지난다. 위에서 내려다보는 만화풍 교실 액션 게임.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
 #join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;max-width:1240px;margin:auto}
 #join h1{grid-column:1/-1;font-size:clamp(34px,5vw,52px)}#join h3{font-size:21px;margin:0 0 8px}#join .card>*+h3{margin-top:16px}
-#nums{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#nums button{padding:0}
-#tms button{flex:1;padding:4px 0}#tms button[aria-pressed=true]{outline:5px solid var(--ink);outline-offset:2px;color:var(--ink)}
+#nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#nums button{padding:0}
 .chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.chs button{padding:2px 4px 8px;border-radius:18px;font-size:21px;background:#fff;color:var(--ink)}.chs img{width:100%;max-height:150px;object-fit:contain;display:block}.chs small{display:block;font:15px/1.3 'IBM Plex Sans KR',sans-serif}.chs button[aria-pressed=true]{background:var(--mint);box-shadow:0 0 0 4px var(--red);color:var(--ink)}
 #err{color:#b3262b;font-weight:600;min-height:1.5em;margin:8px 0}
 #meb{position:absolute;left:12px;top:12px;width:210px;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:7px 12px 9px;z-index:3}#meb .j{font-size:20px}#sl i{background:#8c85c4}#sl.hi i{background:var(--red)}
@@ -52,14 +51,14 @@
 <div class="page" id="wait" hidden><h1 style="text-align:center;margin-top:34vh" id="wt">학교를 준비하는 중</h1></div>
 <div class="page" id="jp" hidden><form id="join">
   <h1>강북 탈출대</h1>
-  <div class="card"><h3>내 번호</h3><div id="nums"></div><h3>이름</h3><input id="nm" maxlength="6" autocomplete="off" placeholder="이름을 적어요"><h3>모둠</h3><div class="row" id="tms"></div><p id="err" role="alert"></p><button class="go" id="in" style="width:100%">들어가기</button></div>
+  <div class="card"><h3>내 번호</h3><div id="nums"></div><h3>이름</h3><input id="nm" maxlength="6" autocomplete="off" placeholder="이름을 적어요"><p id="err" role="alert"></p><button class="go" id="in" style="width:100%">들어가기</button></div>
   <div class="card"><h3>동아리 친구 고르기</h3><div class="chs" id="chs"></div></div>
 </form></div>
-<div class="page" id="room" hidden><div class="card"><h2 id="rt">선생님이 시작하면 출발해요</h2><p id="rn"></p><div class="row" id="mates"></div><button id="chg">캐릭터 바꾸기</button>
-  <div id="solo" hidden><div class="row" id="sb"></div><div class="row" id="sd"></div><button class="go" id="sg">출발!</button><p>왼쪽을 끌어 움직이고, 오른쪽 단추로 때려서 깨워요. 초록 자리에 있는 무기를 주워 보세요. 컴퓨터는 방향키와 스페이스, 시프트 키예요.</p></div></div></div>
+<div class="page" id="room" hidden><div class="card"><h2 id="rt">선생님이 시작하면 출발해요</h2><p id="myt" class="j" style="display:inline-block;font-size:28px;border:4px solid var(--ink);border-radius:16px;padding:4px 22px;margin:12px 0 6px"></p><p id="rn"></p><div class="row" id="mates"></div><button id="chg">캐릭터 바꾸기</button>
+  <div id="solo" hidden><div class="row" id="sb"></div><div class="row" id="sd"></div><button id="smix">모둠 다시 섞기</button><button class="go" id="sg">출발!</button><p>왼쪽을 끌어 움직이고, 오른쪽 단추로 때려서 깨워요. 초록 자리에 있는 무기를 주워 보세요. 컴퓨터는 방향키와 스페이스, 시프트 키예요.</p></div></div></div>
 <div class="page" id="end" hidden><div class="card"><h2 id="et"></h2><div class="stars" id="es"></div><p id="ed" style="font-size:20px"></p><div class="aw" id="ea"></div><div id="eb" hidden style="margin-top:16px"><button class="go" id="again">다시 하기</button></div></div></div>
 <div id="lock" hidden><div><img id="li" alt=""><h1>지금은 잠겨 있어요</h1><p id="lt">선생님이 열어 주시면 저절로 시작돼요.</p></div></div>
-<script src="three.min.js?v=3"></script><script src="characters.js?v=3"></script><script src="world.js?v=3"></script><script src="net.js?v=3"></script><script src="view.js?v=3"></script>
+<script src="three.min.js?v=4"></script><script src="characters.js?v=4"></script><script src="world.js?v=4"></script><script src="net.js?v=4"></script><script src="view.js?v=4"></script>
 <script>
 {
 const $ = i => document.getElementById(i), Qs = new URLSearchParams(location.search), DEMO = Qs.has('demo'), INFO = id => GB.INFO.find(i => i.id === id);
@@ -67,7 +66,8 @@ let SOLO = !!window.GBE_SOLO || Qs.has('teacher');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const dev = LS.get('dev') || Math.random().toString(36).slice(2, 9); LS.set('dev', dev);
 let net, view, host, ban, me = 0, who = {}, S = null, L = [], ctl = null, linked = true, lastSnap = 0, faces = {}, own = { x: 4, z: 18, dir: 1.5, mv: 0 }, tp = -1, mine = null, na = 0, ns = 0, acd = 0, scd = 0, locked = false, rm = 0, sent = '', sentT = 0, msgId = 0, Zs = [], kx = 0, kz = 0, combo = 0, cbT = 0, wNow = '';
-const pick = Object.assign({ n: 0, name: '', c: '', tm: -1 }, SOLO ? { n: 7, name: '홍균', c: 'science', tm: 4 } : LS.get('pick') || {});
+const pick = Object.assign({ n: 0, name: '', c: '' }, SOLO ? { n: 7, name: '홍균', c: 'science' } : LS.get('pick') || {});
+if (pick.n > MAXN) pick.n = 0;
 const page = id => { for (const p of ['ban', 'wait', 'jp', 'room', 'end']) $(p).hidden = p !== id; $('hud').hidden = id !== 'play'; };
 
 async function boot() {
@@ -85,7 +85,8 @@ async function boot() {
   try { await net.open(); } catch (e) { console.error(e); $('wt').textContent = '인터넷에 연결하지 못했어요. 새로고침해 주세요.'; return; }
   if (SOLO) { host = new Host(net); host.locked = false; ctl = { open: true, at: Date.now() }; ticker(33, () => host.step(performance.now())); window.HOST = host; }
   else net.on('ctl', v => { ctl = v; chk(); });
-  net.child('who', (k, v) => { k = +k; if (v) who[k] = v; else { delete who[k]; if (k === me) { me = 0; LS.set('pick', null); pick.n = 0; showJoin(); } } view.who = who; if (!$('jp').hidden) nums(); if (!$('room').hidden) mates(); });
+  net.child('tm', (k, v) => { TM[k] = v ?? undefined; if (who[k]) who[k].tm = teamOf(+k, who[k]); if (!$('room').hidden) mates(); });
+  net.child('who', (k, v) => { k = +k; if (v) who[k] = { ...v, tm: teamOf(k, v) }; else { delete who[k]; if (k === me) { me = 0; LS.set('pick', null); pick.n = 0; showJoin(); } } view.who = who; if (!$('jp').hidden) nums(); if (!$('room').hidden) mates(); });
   net.on('snap', j => { if (j) snap(JSON.parse(j)); });
   net.link(v => { linked = v; if (v && me) enter(); chk(); });
   if (pick.n && pick.c && !SOLO && (!who[pick.n] || who[pick.n].id === dev || await free(pick.n))) enter(); else showJoin();
@@ -98,22 +99,23 @@ function chk() {
   locked = !!t; $('lock').hidden = !t || !$('ban').hidden; if (t) { $('lt').textContent = t; stop(); }
 }
 /* 들어가기 */
-function nums() { $('nums').innerHTML = Array.from({ length: 28 }, (_, i) => i + 1).map(n => { const w = who[n], t = w && w.on !== false && w.id !== dev; return `<button type="button" data-n="${n}" aria-pressed="${pick.n === n}" ${t ? 'disabled' : ''}>${n}</button>`; }).join(''); }
-function form() { nums(); $('nm').value = pick.name; $('tms').innerHTML = GB.TEAMS.map((t, i) => `<button type="button" data-t="${i}" style="background:${t.c}" aria-pressed="${pick.tm === i}">${i + 1}</button>`).join(''); $('chs').innerHTML = SK.map(c => `<button type="button" data-c="${c}" aria-pressed="${pick.c === c}"><img alt="" src="${faces[c]}">${INFO(c).name}<small>${INFO(c).good}</small></button>`).join(''); }
+function nums() { $('nums').innerHTML = Array.from({ length: MAXN }, (_, i) => i + 1).map(n => { const w = who[n], t = w && w.on !== false && w.id !== dev; return `<button type="button" data-n="${n}" aria-pressed="${pick.n === n}" ${t ? 'disabled' : ''}>${n}</button>`; }).join(''); }
+function form() { nums(); $('nm').value = pick.name; $('chs').innerHTML = SK.map(c => `<button type="button" data-c="${c}" aria-pressed="${pick.c === c}"><img alt="" src="${faces[c]}">${INFO(c).name}<small>${INFO(c).good}</small></button>`).join(''); }
 function showJoin() { page('jp'); form(); }
 $('nm').oninput = e => { pick.name = e.target.value; };
-$('join').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.n) pick.n = +d.n; else if (d.t) pick.tm = +d.t; else if (d.c) pick.c = d.c; else return; $('err').textContent = ''; form(); };
-$('join').onsubmit = async e => { e.preventDefault(); pick.name = $('nm').value.trim(); const m = !pick.n ? '번호를 눌러 주세요.' : !pick.name ? '이름을 적어 주세요.' : pick.tm < 0 ? '모둠을 골라 주세요.' : !pick.c ? '동아리 친구를 골라 주세요.' : ''; if (m) { $('err').textContent = m; return; } if (!SOLO && !(await free(pick.n))) { $('err').textContent = '다른 친구가 쓰고 있는 번호예요.'; return; } SND.wake(); if (!SOLO && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (x) {} enter(); };
+$('join').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.n) pick.n = +d.n; else if (d.c) pick.c = d.c; else return; $('err').textContent = ''; form(); };
+$('join').onsubmit = async e => { e.preventDefault(); pick.name = $('nm').value.trim(); const m = !pick.n ? '번호를 눌러 주세요.' : !pick.name ? '이름을 적어 주세요.' : !pick.c ? '동아리 친구를 골라 주세요.' : ''; if (m) { $('err').textContent = m; return; } if (!SOLO && !(await free(pick.n))) { $('err').textContent = '다른 친구가 쓰고 있는 번호예요.'; return; } SND.wake(); if (!SOLO && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (x) {} enter(); };
 function enter() {
   if (me && me !== pick.n) { net.bye('who/' + me); net.set('who/' + me, null); }
-  me = pick.n; view.me = me; view.own = own; if (!SOLO) LS.set('pick', pick); const w = { n: pick.name, c: pick.c, tm: pick.tm, on: true, id: dev }; who[me] = w; net.bye('who/' + me, { ...w, on: false }); net.set('who/' + me, w); $('mn').textContent = pick.name; $('bS').innerHTML = INFO(pick.c).skill.replace(' ', '<br>'); tp = -1; sent = ''; state(true);
+  me = pick.n; view.me = me; view.own = own; if (!SOLO) LS.set('pick', pick); const w = { n: pick.name, c: pick.c, on: true, id: dev }; who[me] = { ...w, tm: teamOf(me) }; net.bye('who/' + me, { ...w, on: false }); net.set('who/' + me, w); $('mn').textContent = pick.name; $('bS').innerHTML = INFO(pick.c).skill.replace(' ', '<br>'); tp = -1; sent = ''; state(true);
 }
 $('chg').onclick = showJoin;
-function mates() { const a = Object.entries(who).filter(([, w]) => w.on !== false); $('mates').innerHTML = a.map(([, w]) => `<span style="background:${GB.TEAMS[w.tm].c}">${esc(w.n)}</span>`).join(''); $('rn').textContent = `지금 ${a.length}명이 모였어요.`; }
+function mates() { const mt = teamOf(me), a = Object.entries(who).filter(([, w]) => w.on !== false).sort((p, q) => (q[1].tm === mt) - (p[1].tm === mt) || p[1].tm - q[1].tm); $('myt').textContent = `나는 ${mt + 1}모둠`; $('myt').style.background = GB.TEAMS[mt].c; $('mates').innerHTML = a.map(([, w]) => `<span style="background:${GB.TEAMS[w.tm].c}">${esc(w.n)}</span>`).join(''); $('rn').textContent = `지금 ${a.length}명이 모였어요.`; }
 /* 혼자 해 보기 */
 const so = { bots: 14, diff: 'normal' };
 function solo() { $('rt').textContent = 'AI 친구들과 해 보기'; $('solo').hidden = false; $('sb').innerHTML = 'AI 친구 ' + [4, 9, 14, 24].map(n => `<button data-v="${n}" aria-pressed="${so.bots === n}">${n}명</button>`).join(''); $('sd').innerHTML = '난이도 ' + [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']].map(([k, n]) => `<button data-v="${k}" aria-pressed="${so.diff === k}">${n}</button>`).join(''); }
 $('sb').onclick = e => { if (e.target.dataset.v) { so.bots = +e.target.dataset.v; solo(); host.setBots(so.bots); } }; $('sd').onclick = e => { if (e.target.dataset.v) { so.diff = e.target.dataset.v; solo(); } };
+$('smix').onclick = () => mixTeams(net, who, 6);
 $('sg').onclick = () => { SND.wake(); host.start({ diff: so.diff }); }; $('again').onclick = () => host.lobby();
 /* 소식 받기 */
 let ph = '';

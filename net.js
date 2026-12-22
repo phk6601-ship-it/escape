@@ -52,6 +52,16 @@ class NetLocal {
 }
 const STO = () => /[?&]demo/.test(location.search) ? sessionStorage : localStorage;   // 시험 모드는 창마다 따로 기억
 const LS = { get(k) { try { return JSON.parse(STO().getItem('gbe-' + k)); } catch (e) { return null; } }, set(k, v) { try { STO().setItem('gbe-' + k, JSON.stringify(v)); } catch (e) {} } };
+/* 모둠은 선생님이 정한다. tm/번호 = 0~5. 아직 안 정한 번호는 번호 순서대로 나눈 모둠 */
+const MAXN = 25, TM = {};
+const teamOf = (k, w) => w && w.bot ? w.tm : TM[k] ?? (k - 1) % 6;
+/* 섞기: 들어온 친구부터 고르게 나누고, 안 들어온 번호와 AI 친구를 이어서 채운다 */
+function mixTeams(net, who, g) {
+  const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, order = sh(Array.from({ length: g }, (_, i) => i));
+  const all = Array.from({ length: MAXN }, (_, i) => i + 1), here = k => who[k] && who[k].on !== false, bots = Object.keys(who).filter(k => who[k].bot);
+  let i = 0; for (const k of [...sh(all.filter(here)), ...sh(all.filter(k => !here(k)))]) net.set('tm/' + k, order[i++ % g]);
+  i = all.filter(here).length; for (const k of sh(bots)) net.set('who/' + k, { ...who[k], tm: order[i++ % g] });
+}
 /* 화면이 가려져도 멈추지 않는 시계 */
 function ticker(ms, fn) {
   try { const w = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${ms})`], { type: 'text/javascript' }))); w.onmessage = fn; w.onerror = () => setInterval(fn, ms); } catch (e) { setInterval(fn, ms); }
