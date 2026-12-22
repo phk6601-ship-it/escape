@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>강북 탈출대</title>
+<meta name="claude:search" content="학생들이 함께 졸음 좀비를 깨우며 학교를 탈출하는 3D 협동 게임. 동아리 캐릭터 여섯 가지 중 하나를 골라 열쇠 찾기, 전등 켜기, 사물함 대장 깨우기, 버스 타기 네 단계를 지난다. 위에서 내려다보는 만화풍 교실 액션 게임.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+#join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;max-width:1240px;margin:auto}
+#join h1{grid-column:1/-1;font-size:clamp(34px,5vw,52px)}#join h3{font-size:21px;margin:0 0 8px}#join .card>*+h3{margin-top:16px}
+#nums{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#nums button{padding:0}
+#tms button{flex:1;padding:4px 0}#tms button[aria-pressed=true]{outline:5px solid var(--ink);outline-offset:2px;color:var(--ink)}
+.chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.chs button{padding:2px 4px 8px;border-radius:18px;font-size:21px;background:#fff;color:var(--ink)}.chs img{width:100%;max-height:150px;object-fit:contain;display:block}.chs small{display:block;font:15px/1.3 'IBM Plex Sans KR',sans-serif}.chs button[aria-pressed=true]{background:var(--mint);box-shadow:0 0 0 4px var(--red);color:var(--ink)}
+#err{color:#b3262b;font-weight:600;min-height:1.5em;margin:8px 0}
+#meb{position:absolute;left:12px;top:12px;width:210px;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:7px 12px 9px;z-index:3}#meb .j{font-size:20px}#sl i{background:#8c85c4}#sl.hi i{background:var(--red)}
+#mm{position:absolute;right:12px;top:12px;width:230px;height:83px;border:4px solid var(--ink);border-radius:12px;background:#fff;z-index:3}
+#stk{position:absolute;left:0;bottom:0;width:48%;height:72%;z-index:2;touch-action:none}#base{position:absolute;width:132px;height:132px;border-radius:50%;background:rgba(255,253,242,.4);border:4px solid var(--ink);left:34px;bottom:34px;pointer-events:none}#knob{position:absolute;width:62px;height:62px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);left:31px;top:31px}
+.act{position:absolute;z-index:3;border-radius:50%;border-width:5px;padding:0;display:grid;place-content:center;touch-action:none;line-height:1.1}
+#bA{right:30px;bottom:30px;width:128px;height:128px;background:var(--sun);font-size:29px}#bS{right:172px;bottom:24px;width:104px;height:104px;font-size:19px;background:var(--mint);overflow:hidden}#bS::after{content:'';position:absolute;inset:auto 0 0;height:calc(var(--c,0)*100%);background:rgba(42,33,64,.55)}
+#bA:active,#bS:active{transform:scale(.94)}
+#zz{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 160px 60px #7b72c4;opacity:0;transition:opacity .4s}#zz.on{opacity:1}
+#zt{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:4;background:#d8d3f5;border:4px solid var(--ink);border-radius:18px;padding:10px 22px;text-align:center;width:max-content;max-width:80vw}#zt b{font:400 26px Jua,sans-serif;display:block}
+#room{display:grid;place-items:center}#room .card{width:min(820px,100%);text-align:center}#room h2{font-size:36px}#mates{justify-content:center;margin:14px 0}#mates span{border:3px solid var(--ink);border-radius:12px;padding:3px 12px;font:400 18px Jua,sans-serif}
+#solo{border-top:3px dashed var(--ink);margin-top:16px;padding-top:16px;display:grid;gap:12px;justify-items:center}
+#end{display:grid;place-items:center}#end .card{width:min(760px,100%);text-align:center}#end h2{font-size:40px}
+#turn{display:none}
+@media(max-width:820px){#join{grid-template-columns:minmax(0,1fr)}#mm{width:150px;height:54px}#meb{width:150px;padding:5px 9px 7px}#meb .j{font-size:17px}#mission{top:84px;max-width:92vw}#toast{top:176px}#bA{width:108px;height:108px;right:16px;bottom:22px;font-size:25px}#bS{right:132px;bottom:18px;width:88px;height:88px;font-size:17px}}
+@media(max-height:480px){#bA{width:96px;height:96px;bottom:14px}#bS{width:80px;height:80px;bottom:12px;right:140px}#base{left:20px;bottom:16px}#toast{top:86px}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="v" aria-label="게임 화면"></canvas>
+  <div id="hud" hidden>
+    <div id="zz"></div>
+    <div id="meb"><span class="j" id="mn"></span><div class="bar" id="sl"><i></i></div><small id="ms">졸음</small></div>
+    <div id="mission"><b id="mt"></b><div class="bar"><i id="mb"></i></div></div>
+    <canvas id="mm" width="460" height="166" aria-label="학교 지도"></canvas>
+    <div id="toast" role="status"></div>
+    <div id="stk"><div id="base"><div id="knob"></div></div></div>
+    <button class="act" id="bA">깨우기</button><button class="act" id="bS"></button>
+    <div id="zt" hidden><b>잠들었어요!</b><span>친구 곁으로 느릿느릿 걸어가요. 친구가 3초 있으면 깨요.</span></div>
+    <div id="pz" class="tag j" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;z-index:5" hidden>잠깐 멈춤</div>
+  </div>
+</div>
+<div class="page" id="ban"><div style="max-width:700px;margin:8vh auto;text-align:center"><h1 style="font-size:48px">강북 탈출대</h1><p style="margin:10px 0 24px;font-size:20px">몇 반인가요?</p><div class="row" id="bans" style="justify-content:center"></div></div></div>
+<div class="page" id="wait" hidden><h1 style="text-align:center;margin-top:34vh" id="wt">학교를 준비하는 중</h1></div>
+<div class="page" id="jp" hidden><form id="join">
+  <h1>강북 탈출대</h1>
+  <div class="card"><h3>내 번호</h3><div id="nums"></div><h3>이름</h3><input id="nm" maxlength="6" autocomplete="off" placeholder="이름을 적어요"><h3>모둠</h3><div class="row" id="tms"></div><p id="err" role="alert"></p><button class="go" id="in" style="width:100%">들어가기</button></div>
+  <div class="card"><h3>동아리 친구 고르기</h3><div class="chs" id="chs"></div></div>
+</form></div>
+<div class="page" id="room" hidden><div class="card"><h2 id="rt">선생님이 시작하면 출발해요</h2><p id="rn"></p><div class="row" id="mates"></div><button id="chg">캐릭터 바꾸기</button>
+  <div id="solo" hidden><div class="row" id="sb"></div><div class="row" id="sd"></div><button class="go" id="sg">출발!</button><p>왼쪽을 끌어 움직이고, 오른쪽 단추로 깨워요. 컴퓨터는 방향키와 스페이스, 시프트 키예요.</p></div></div></div>
+<div class="page" id="end" hidden><div class="card"><h2 id="et"></h2><div class="stars" id="es"></div><p id="ed" style="font-size:20px"></p><div class="aw" id="ea"></div><div id="eb" hidden style="margin-top:16px"><button class="go" id="again">다시 하기</button></div></div></div>
+<div id="lock" hidden><div><img id="li" alt=""><h1>지금은 잠겨 있어요</h1><p id="lt">선생님이 열어 주시면 저절로 시작돼요.</p></div></div>
+<script src="three.min.js"></script><script src="characters.js"></script><script src="world.js"></script><script src="net.js"></script><script src="view.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), Qs = new URLSearchParams(location.search), DEMO = Qs.has('demo'), INFO = id => GB.INFO.find(i => i.id === id);
+let SOLO = !!window.GBE_SOLO || Qs.has('teacher');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const dev = LS.get('dev') || Math.random().toString(36).slice(2, 9); LS.set('dev', dev);
+let net, view, host, ban, me = 0, who = {}, S = null, L = [], ctl = null, linked = true, lastSnap = 0, faces = {}, own = { x: 4, z: 18, dir: 1.5, mv: 0 }, tp = -1, mine = null, na = 0, ns = 0, acd = 0, scd = 0, locked = false, rm = 0, sent = '', sentT = 0, msgId = 0, Zs = [];
+const pick = Object.assign({ n: 0, name: '', c: '', tm: -1 }, SOLO ? { n: 7, name: '홍균', c: 'science', tm: 4 } : LS.get('pick') || {});
+const page = id => { for (const p of ['ban', 'wait', 'jp', 'room', 'end']) $(p).hidden = p !== id; $('hud').hidden = id !== 'play'; };
+
+async function boot() {
+  ban = +Qs.get('ban') || (SOLO ? 3 : 0);
+  if (ban < 1 || ban > 5) { $('bans').innerHTML = [1, 2, 3, 4, 5].map(b => `<button class="go" data-b="${b}">6-${b}</button>`).join(''); $('bans').onclick = e => { const b = e.target.dataset.b; if (b) { Qs.set('ban', b); location.search = Qs; } }; page('ban'); return; }
+  if (SOLO && !window.GBE_SOLO && !(await askPw())) { SOLO = false; }
+  page('wait');
+  try { await Promise.race([Promise.all([document.fonts.load('34px Jua', '강북'), document.fonts.load('17px "IBM Plex Sans KR"', '강')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  try { faces = View.faces(); view = new View($('v'), $('stage')); } catch (e) { console.error(e); $('wt').textContent = '이 태블릿에서는 3D 화면을 열 수 없어요.'; return; }
+  $('li').src = faces.pillow;
+  net = SOLO ? new NetLocal(ban, true) : DEMO ? new NetLocal(ban) : new NetFire(ban);
+  net.err = e => { $('wt').textContent = '연결 권한이 없어요. 선생님께 Firebase 규칙을 확인해 달라고 말해 주세요.'; console.error(e); };
+  try { await net.open(); } catch (e) { console.error(e); $('wt').textContent = '인터넷에 연결하지 못했어요. 새로고침해 주세요.'; return; }
+  if (SOLO) { host = new Host(net); host.locked = false; ctl = { open: true, at: Date.now() }; ticker(33, () => host.step(performance.now())); window.HOST = host; }
+  else net.on('ctl', v => { ctl = v; chk(); });
+  net.child('who', (k, v) => { k = +k; if (v) who[k] = v; else { delete who[k]; if (k === me) { me = 0; LS.set('pick', null); pick.n = 0; showJoin(); } } view.who = who; if (!$('jp').hidden) nums(); if (!$('room').hidden) mates(); });
+  net.on('snap', j => { if (j) snap(JSON.parse(j)); });
+  net.link(v => { linked = v; if (v && me) enter(); chk(); });
+  if (pick.n && pick.c && !SOLO && (!who[pick.n] || who[pick.n].id === dev || await free(pick.n))) enter(); else showJoin();
+  setInterval(chk, 700); requestAnimationFrame(loop);
+}
+const free = async n => { const v = await net.get('who/' + n); return !v || v.id === dev || v.on === false; };
+function askPw() { return new Promise(ok => { page('wait'); $('wt').innerHTML = '선생님 시연 <form id="pw" style="max-width:300px;margin:20px auto;display:grid;gap:10px"><input type="tel" id="pi" placeholder="확인 번호" autocomplete="off"><button class="go">열기</button></form>'; $('pw').onsubmit = e => { e.preventDefault(); if ($('pi').value === '1234') { $('wt').textContent = '학교를 준비하는 중'; ok(true); } else { $('pi').value = ''; $('pi').placeholder = '다시 적어 주세요'; } }; }); }
+function chk() {
+  let t = ''; if (!SOLO) { if (!linked) t = '인터넷 연결을 다시 찾고 있어요.'; else if (!ctl || !ctl.open || net.now() - ctl.at > 432e5) t = '선생님이 열어 주시면 저절로 시작돼요.'; else if (lastSnap && performance.now() - lastSnap > 8000) t = '선생님 화면과 연결을 기다리고 있어요.'; }
+  locked = !!t; $('lock').hidden = !t || !$('ban').hidden; if (t) { $('lt').textContent = t; stop(); }
+}
+/* 들어가기 */
+function nums() { $('nums').innerHTML = Array.from({ length: 28 }, (_, i) => i + 1).map(n => { const w = who[n], t = w && w.on !== false && w.id !== dev; return `<button type="button" data-n="${n}" aria-pressed="${pick.n === n}" ${t ? 'disabled' : ''}>${n}</button>`; }).join(''); }
+function form() { nums(); $('nm').value = pick.name; $('tms').innerHTML = GB.TEAMS.map((t, i) => `<button type="button" data-t="${i}" style="background:${t.c}" aria-pressed="${pick.tm === i}">${i + 1}</button>`).join(''); $('chs').innerHTML = SK.map(c => `<button type="button" data-c="${c}" aria-pressed="${pick.c === c}"><img alt="" src="${faces[c]}">${INFO(c).name}<small>${INFO(c).good}</small></button>`).join(''); }
+function showJoin() { page('jp'); form(); }
+$('nm').oninput = e => { pick.name = e.target.value; };
+$('join').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.n) pick.n = +d.n; else if (d.t) pick.tm = +d.t; else if (d.c) pick.c = d.c; else return; $('err').textContent = ''; form(); };
+$('join').onsubmit = async e => { e.preventDefault(); pick.name = $('nm').value.trim(); const m = !pick.n ? '번호를 눌러 주세요.' : !pick.name ? '이름을 적어 주세요.' : pick.tm < 0 ? '모둠을 골라 주세요.' : !pick.c ? '동아리 친구를 골라 주세요.' : ''; if (m) { $('err').textContent = m; return; } if (!SOLO && !(await free(pick.n))) { $('err').textContent = '다른 친구가 쓰고 있는 번호예요.'; return; } SND.wake(); if (!SOLO && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (x) {} enter(); };
+function enter() {
+  if (me && me !== pick.n) { net.bye('who/' + me); net.set('who/' + me, null); }
+  me = pick.n; view.me = me; view.own = own; if (!SOLO) LS.set('pick', pick); const w = { n: pick.name, c: pick.c, tm: pick.tm, on: true, id: dev }; who[me] = w; net.bye('who/' + me, { ...w, on: false }); net.set('who/' + me, w); $('mn').textContent = pick.name; $('bS').innerHTML = INFO(pick.c).skill.replace(' ', '<br>'); tp = -1; sent = ''; state(true);
+}
+$('chg').onclick = showJoin;
+function mates() { const a = Object.entries(who).filter(([, w]) => w.on !== false); $('mates').innerHTML = a.map(([, w]) => `<span style="background:${GB.TEAMS[w.tm].c}">${esc(w.n)}</span>`).join(''); $('rn').textContent = `지금 ${a.length}명이 모였어요.`; }
+/* 혼자 해 보기 */
+const so = { bots: 14, diff: 'normal' };
+function solo() { $('rt').textContent = 'AI 친구들과 해 보기'; $('solo').hidden = false; $('sb').innerHTML = 'AI 친구 ' + [4, 9, 14, 24].map(n => `<button data-v="${n}" aria-pressed="${so.bots === n}">${n}명</button>`).join(''); $('sd').innerHTML = '난이도 ' + [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']].map(([k, n]) => `<button data-v="${k}" aria-pressed="${so.diff === k}">${n}</button>`).join(''); }
+$('sb').onclick = e => { if (e.target.dataset.v) { so.bots = +e.target.dataset.v; solo(); host.setBots(so.bots); } }; $('sd').onclick = e => { if (e.target.dataset.v) { so.diff = e.target.dataset.v; solo(); } };
+$('sg').onclick = () => { SND.wake(); host.start({ diff: so.diff }); }; $('again').onclick = () => host.lobby();
+/* 소식 받기 */
+let ph = '';
+function state(force) {
+  if (!me || (!$('jp').hidden && !force)) return; const p = S ? S.p : 'lobby'; if (p === ph && !force) return; ph = p;
+  if (p === 'play') page('play'); else if (p === 'end') { result(S.r); setTimeout(() => { if (ph === 'end') page('end'); }, force ? 0 : 1800); } else { page('room'); mates(); if (SOLO) { solo(); if (!host.act.some(q => q.bot)) host.setBots(so.bots); } }
+}
+function snap(s) {
+  lastSnap = performance.now(); S = s; L = PK.players(s.l); Zs = PK.zombies(s.z); mine = L.find(p => p.num === me); if (mine && mine.tp !== tp) { tp = mine.tp; own.x = mine.x; own.z = mine.z; own.dir = mine.dir; view.look.x = own.x; view.look.z = own.z; }
+  view.feed(s, L, Zs, lastSnap); state(); if (s.p !== 'play') return;
+  const [a, b] = MIS(s); $('mt').textContent = a; $('mb').style.width = b * 100 + '%'; $('pz').hidden = !s.q; if (s.m[0] !== msgId) { msgId = s.m[0]; toast(s.m[1]); }
+  if (mine) { $('sl').firstChild.style.width = mine.sleep + '%'; $('sl').classList.toggle('hi', mine.sleep > 65); $('zz').classList.toggle('on', mine.out); $('zt').hidden = !mine.out; $('ms').textContent = mine.key ? '열쇠를 들고 있어요' : mine.haste ? '빨라졌어요!' : mine.slow ? '느려졌어요' : '졸음'; }
+}
+let tH; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(tH); tH = setTimeout(() => $('toast').classList.remove('on'), 3400); }
+function result(r) { if (!r) return; $('et').textContent = r.star === 3 ? '모두 함께 탈출 성공!' : r.star ? '탈출 성공!' : '다음엔 더 많이 태워요'; $('es').innerHTML = '★'.repeat(r.star) + '<i>' + '★'.repeat(3 - r.star) + '</i>'; $('ed').textContent = `${r.all}명 가운데 ${r.ok}명이 버스를 탔어요. 걸린 시간 ${r.sec / 60 | 0}분 ${r.sec % 60}초`; $('ea').innerHTML = r.aw.map(a => `<div><img alt="" src="${faces[a[3]]}"><small>${a[0]}</small><b>${esc(a[1])}</b></div>`).join(''); $('eb').hidden = !SOLO; }
+/* 조작 */
+const J = { x: 0, y: 0, id: null }, K = {}; let hold = false;
+const stk = $('stk'), base = $('base'), knob = $('knob'); let bx = 0, by = 0;
+function stop() { J.x = J.y = 0; J.id = null; hold = false; for (const k in K) delete K[k]; knob.style.transform = ''; base.style.left = base.style.top = base.style.bottom = ''; }
+stk.onpointerdown = e => { if (J.id !== null) return; J.id = e.pointerId; stk.setPointerCapture(e.pointerId); const r = stk.getBoundingClientRect(); bx = e.clientX; by = e.clientY; base.style.left = bx - r.left - 66 + 'px'; base.style.top = by - r.top - 66 + 'px'; base.style.bottom = 'auto'; };
+stk.onpointermove = e => { if (e.pointerId !== J.id) return; let x = e.clientX - bx, y = e.clientY - by; const d = Math.hypot(x, y), m = 50; if (d > m) { x *= m / d; y *= m / d; } knob.style.transform = `translate(${x}px,${y}px)`; J.x = d < 9 ? 0 : x / m; J.y = d < 9 ? 0 : y / m; };
+stk.onpointerup = stk.onpointercancel = e => { if (e.pointerId === J.id) { J.x = J.y = 0; J.id = null; knob.style.transform = ''; base.style.left = base.style.top = base.style.bottom = ''; } };
+$('bA').onpointerdown = e => { e.preventDefault(); hold = true; }; for (const k of ['onpointerup', 'onpointercancel', 'onpointerleave']) $('bA')[k] = () => { hold = false; };
+$('bS').onpointerdown = e => { e.preventDefault(); skill(); };
+addEventListener('keydown', e => { if (locked || $('hud').hidden) return; K[e.code] = 1; if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (/Shift|KeyE/.test(e.code) && !e.repeat) skill(); }); addEventListener('keyup', e => { delete K[e.code]; }); addEventListener('blur', stop); addEventListener('contextmenu', e => e.preventDefault());
+const can = () => S && S.p === 'play' && !S.q && !locked && mine && !mine.out && !$('hud').hidden;
+function skill() { if (!can() || scd > 0) return; scd = RULE.skillCd; ns = (ns + 1) % 1000; send(true); }
+function send(f) { const m = `${Math.round(own.x * 20)},${Math.round(own.z * 20)},${Math.round(own.dir * 100)},${own.mv},${na},${ns},${tp}`, n = performance.now(); if (!f && (n - sentT < 1000 / RULE.send || (m === sent && n - sentT < 2000))) return; sent = m; sentT = n; net.set('in/' + me, m); }
+let lt = performance.now(), mmT = 0;
+function step(now) {
+  const dt = Math.min(0.08, (now - lt) / 1000); lt = now; acd -= dt; scd = Math.max(0, scd - dt); $('bS').style.setProperty('--c', scd / RULE.skillCd);
+  own.mv = 0;
+  if (S && S.p === 'play' && !S.q && !locked && mine && !$('hud').hidden) {
+    let x = J.x + (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), z = J.y + (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); const d = Math.hypot(x, z);
+    if (d > 0.1) { if (d > 1) { x /= d; z /= d; } const v = RULE.speed * (mine.out ? 0.35 : mine.slow ? 0.55 : mine.haste ? 1.6 : 1) * dt; own.dir = Math.atan2(x, z); own.mv = 1; MAP.slide(own, x * v, z * v, 0.33, S.o); }
+    if ((hold || K.Space) && acd <= 0 && can()) { acd = RULE.atkCd; let b = null, bd = 3; for (const q of Zs) { const e = Math.hypot(q.x - own.x, q.z - own.z); if (e < bd) { bd = e; b = q; } } if (b) own.dir = Math.atan2(b.x - own.x, b.z - own.z); na = (na + 1) % 1000; send(true); }
+    if (tp >= 0) send();
+  }
+  view.guide(now, own, mine, S);
+  view.draw(now, dt, S && S.p === 'end' ? { x: 90, z: 18, d: 20 } : { x: own.x, z: own.z - 0.6, d: innerWidth < innerHeight ? 19 : 15.5 });
+  if (S && (mmT -= dt) < 0 && !$('hud').hidden) { mmT = 0.25; view.drawMini($('mm').getContext('2d'), 460, 166, S, L.map(p => p.num === me ? { ...p, x: own.x, z: own.z } : p), mine); }
+}
+function loop(now) { requestAnimationFrame(loop); if (!window.HOLD && !document.hidden) step(now); }
+window.APP = { step, own, get S() { return S; }, get mine() { return mine; }, get host() { return host; }, view: () => view, J, K, get locked() { return locked; } };
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강북 탈출대 선생님 화면</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+#top{position:absolute;left:12px;top:12px;z-index:6}#top .j{font-size:24px;background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 16px}
+#tools{position:absolute;right:12px;top:12px;z-index:6}
+#op[aria-pressed=true]{background:var(--mint);color:var(--ink)}#op[aria-pressed=false]{background:var(--red);color:#fff}
+#lob{position:absolute;inset:76px 16px 16px;z-index:5;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px}#lob .card{overflow:auto}
+#lob h2{font-size:34px}#lob h3{font-size:22px;margin:16px 0 8px}#addr{font:400 clamp(20px,2.2vw,32px)/1.25 Jua,sans-serif;overflow-wrap:anywhere;background:var(--sun);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;margin:10px 0;user-select:text;-webkit-user-select:text}
+#mates{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.mt{position:relative;border:3px solid var(--ink);border-radius:14px;text-align:center;font:400 18px/1.2 Jua,sans-serif;padding:2px 4px 7px;background:#fff}.mt img{height:74px;display:block;margin:auto}.mt button{position:absolute;right:-6px;top:-8px;min-height:32px;width:32px;padding:0;border-radius:50%;font-size:17px}.mt.off{opacity:.45}
+#ctrl{position:absolute;right:12px;bottom:14px;z-index:6;background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:8px 12px;justify-content:center;width:max-content;max-width:calc(100vw - min(330px,26vw) - 40px)}
+#mission{top:12px}#mission b{font-size:clamp(20px,2.4vw,34px)}#toast{top:118px;font-size:clamp(20px,2.4vw,34px)}
+#mm{position:absolute;left:12px;bottom:14px;width:min(330px,26vw);aspect-ratio:100/36;border:4px solid var(--ink);border-radius:12px;background:#fff;z-index:5}
+#cnt{position:absolute;right:12px;top:76px;z-index:5;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:8px 16px;font:400 22px/1.5 Jua,sans-serif;text-align:right}
+#end{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(42,33,64,.35)}#end .card{width:min(820px,94vw);text-align:center}#end h2{font-size:48px}#ed{font-size:24px}
+#recs li{margin:4px 0}#recs{padding-left:22px;margin:0}
+#rules{color:#b3262b;font-weight:600}
+@media(max-width:900px){#lob{grid-template-columns:minmax(0,1fr);overflow:auto;display:block}#lob .card{margin-bottom:12px}#mission{top:70px}#cnt{top:150px}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="v" aria-label="학교 전체 화면"></canvas>
+  <div id="top" class="row" hidden><span class="j" id="tt"></span><button id="op" aria-pressed="false">잠김</button></div>
+  <div id="tools" class="row" hidden><button id="how">규칙 설명</button><button id="snd">소리 켜짐</button><button id="full">전체 화면</button></div>
+  <div id="hud" hidden><div id="mission"><b id="mt"></b><div class="bar"><i id="mb"></i></div></div><div id="toast" role="status"></div><div id="cnt"></div><canvas id="mm" width="600" height="216" aria-label="학교 지도"></canvas>
+    <div id="pz" class="tag j" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:60px" hidden>잠깐 멈춤</div>
+    <div id="ctrl" class="row"><button id="pa">멈춤</button><button id="cm">보기: 자동</button><button id="nx">다음 단계로</button><button id="rs">이 단계 다시</button><button id="qt">끝내기</button></div></div>
+  <div id="lob" hidden>
+    <div class="card"><h2 id="lh"></h2><div id="addr"></div><p id="rules" role="alert"></p><h3 id="ln">들어온 친구 0명</h3><div id="mates"></div></div>
+    <div class="card"><button class="go" id="go" style="width:100%">출발!</button><h3>난이도</h3><div class="row" id="df"></div><h3>AI 친구 넣기</h3><div class="row" id="bt"></div><p style="margin-top:6px">인원이 적을 때 함께 도와주는 친구예요.</p><h3>우리 반 기록</h3><ol id="recs"></ol><p id="rn0">아직 기록이 없어요.</p><button id="rc" style="margin-top:10px" hidden>기록 지우기</button></div>
+  </div>
+  <div id="end" hidden><div class="card"><h2 id="et"></h2><div class="stars" id="es"></div><p id="ed"></p><div class="aw" id="ea"></div><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="again">한 번 더</button></div></div></div>
+</div>
+<div class="page" id="gate"><form id="gf" style="max-width:560px;margin:10vh auto;text-align:center;display:grid;gap:16px"><h1 style="font-size:44px">강북 탈출대 선생님 화면</h1><div class="row" id="bans" style="justify-content:center"></div><input type="tel" id="pw" placeholder="확인 번호" autocomplete="off" aria-label="확인 번호"><button class="go">열기</button><p id="ge" role="alert" style="color:#b3262b;min-height:1.5em"></p></form></div>
+<script src="three.min.js"></script><script src="characters.js"></script><script src="world.js"></script><script src="net.js"></script><script src="view.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), Qs = new URLSearchParams(location.search), DEMO = Qs.has('demo'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let ban = +Qs.get('ban') || 0, net, host, view, who = {}, S = null, L = [], open = false, faces = {}, recs = {}, msgId = 0, camM = 0, cam = { x: 14, z: 18, d: 30, sp: 2.2 };
+const opt = Object.assign({ diff: 'normal', bots: 0 }, LS.get('opt') || {});
+const DN = { easy: '쉬움', normal: '보통', hard: '어려움' };
+const bans = () => { $('bans').innerHTML = [1, 2, 3, 4, 5].map(b => `<button type="button" data-b="${b}" aria-pressed="${b === ban}">6-${b}</button>`).join(''); };
+bans(); $('bans').onclick = e => { if (e.target.dataset.b) { ban = +e.target.dataset.b; bans(); } };
+$('gf').onsubmit = async e => {
+  e.preventDefault(); if (!ban) { $('ge').textContent = '반을 골라 주세요.'; return; } if ($('pw').value !== '1234') { $('ge').textContent = '확인 번호가 맞지 않아요.'; return; } $('ge').textContent = '학교를 준비하는 중'; SND.wake();
+  try { await Promise.race([document.fonts.load('34px Jua', '강북'), new Promise(r => setTimeout(r, 2500))]); } catch (x) {}
+  net = DEMO ? new NetLocal(ban) : new NetFire(ban); net.err = x => { $('rules').textContent = 'Firebase 규칙에 gbescape 칸이 없거나 권한이 없어요.'; console.error(x); };
+  try { await net.open(); } catch (x) { console.error(x); $('ge').textContent = '인터넷에 연결하지 못했어요. 다시 눌러 주세요.'; return; }
+  faces = View.faces(); view = new View($('v'), $('stage')); view.look.d = 34; Qs.set('ban', ban); history.replaceState(null, '', '?' + Qs.toString().replace('demo=', 'demo'));
+  host = new Host(net); host.locked = true; host.onEnd = r => { const k = String(Date.now()); net.set('rec/' + k, { ok: r.ok, all: r.all, sec: r.sec, star: r.star, diff: r.diff }); };
+  net.child('who', (k, v) => { if (v) who[k] = v; else delete who[k]; view.who = who; lobby(); }); net.child('rec', (k, v) => { if (v) recs[k] = v; else delete recs[k]; record(); });
+  for (const k in who) if (who[k].bot) net.set('who/' + k, null);
+  net.on('snap', j => { if (j) snap(JSON.parse(j)); }); net.link(v => { if (v) lockSet(open); });
+  $('gate').hidden = true; $('top').hidden = $('tools').hidden = false; $('tt').textContent = `6학년 ${ban}반`; ui(); host.lobby();
+  ticker(33, () => host.step(performance.now())); requestAnimationFrame(loop); setInterval(() => { if (open) lockSet(true); }, 36e5);
+  window.APPT = { host, step, get S() { return S; }, view, cam };
+};
+/* 잠금: 이 화면이 꺼지거나 인터넷이 끊기면 저절로 잠긴다 */
+function lockSet(v) { open = v; host.locked = !v; host.last = performance.now(); if (v) { net.bye('ctl', { open: false, at: 0 }); net.set('ctl', { open: true, at: net.now() }); } else net.set('ctl', { open: false, at: 0 }); $('op').setAttribute('aria-pressed', v); $('op').textContent = v ? '열림 (눌러서 잠그기)' : '잠김 (눌러서 열기)'; }
+$('op').onclick = () => lockSet(!open);
+function ui() { $('df').innerHTML = Object.keys(DN).map(k => `<button data-v="${k}" aria-pressed="${opt.diff === k}">${DN[k]}</button>`).join(''); $('bt').innerHTML = [0, 5, 10, 15, 20].map(n => `<button data-v="${n}" aria-pressed="${opt.bots === n}">${n ? n + '명' : '없음'}</button>`).join(''); $('lh').textContent = '이 주소로 들어와요'; $('addr').textContent = location.href.replace(/teacher\.html.*/, '') + `?ban=${ban}` + (DEMO ? '&demo' : ''); }
+$('df').onclick = e => { if (e.target.dataset.v) { opt.diff = e.target.dataset.v; LS.set('opt', opt); ui(); } };
+$('bt').onclick = e => { if (e.target.dataset.v) { opt.bots = +e.target.dataset.v; LS.set('opt', opt); ui(); host.setBots(opt.bots); } };
+function lobby() { const a = Object.entries(who), n = a.filter(([, w]) => w.on !== false).length; $('ln').textContent = `들어온 친구 ${n}명`; $('go').disabled = !n; $('mates').innerHTML = a.sort((p, q) => p[0] - q[0]).map(([k, w]) => `<div class="mt ${w.on === false ? 'off' : ''}" style="background:${GB.TEAMS[w.tm] ? GB.TEAMS[w.tm].c : '#fff'}"><img alt="" src="${faces[w.c] || ''}">${w.bot ? 'AI' : k} ${esc(w.n)}<button data-x="${k}" aria-label="${esc(w.n)} 내보내기">×</button></div>`).join(''); }
+$('mates').onclick = e => { const k = e.target.dataset.x; if (k) { net.set('in/' + k, null); net.set('who/' + k, null); } };
+function record() { const a = Object.values(recs).sort((p, q) => q.star - p.star || q.ok / q.all - p.ok / p.all || p.sec - q.sec).slice(0, 5); $('rn0').hidden = a.length > 0; $('rc').hidden = !a.length; $('recs').innerHTML = a.map(r => `<li>${'★'.repeat(r.star) || '다시 도전'} ${r.ok}/${r.all}명, ${r.sec / 60 | 0}분 ${r.sec % 60}초 (${DN[r.diff] || ''})</li>`).join(''); }
+let rcT = 0; $('rc').onclick = () => { if (Date.now() - rcT > 3000) { rcT = Date.now(); $('rc').textContent = '한 번 더 누르면 지워져요'; setTimeout(() => { $('rc').textContent = '기록 지우기'; }, 3000); return; } Object.keys(recs).forEach(k => net.set('rec/' + k, null)); };
+$('go').onclick = () => { SND.wake(); if (!open) lockSet(true); host.start({ diff: opt.diff }); };
+$('pa').onclick = () => { host.paused = !host.paused; host.last = performance.now(); $('pa').textContent = host.paused ? '계속하기' : '멈춤'; };
+$('nx').onclick = () => host.skip(); $('rs').onclick = () => host.begin(host.stage, true);
+let qT = 0; $('qt').onclick = () => { if (Date.now() - qT > 3000) { qT = Date.now(); $('qt').textContent = '한 번 더 누르면 끝나요'; setTimeout(() => { $('qt').textContent = '끝내기'; }, 3000); return; } host.paused = false; $('pa').textContent = '멈춤'; host.lobby(); };
+$('again').onclick = () => host.lobby();
+$('cm').onclick = () => { camM = (camM + 1) % 3; $('cm').textContent = ['보기: 자동', '보기: 학교 전체', '보기: 친구 따라가기'][camM]; };
+$('snd').onclick = () => { $('snd').textContent = SND.toggle() ? '소리 켜짐' : '소리 꺼짐'; }; $('snd').textContent = SND.on ? '소리 켜짐' : '소리 꺼짐';
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+$('how').onclick = () => window.open('howto.html', '_blank');
+let tH, ph = ''; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(tH); tH = setTimeout(() => $('toast').classList.remove('on'), 4200); }
+function snap(s) {
+  if (!view) return; S = s; L = PK.players(s.l); view.feed(s, L, PK.zombies(s.z), performance.now());
+  if (s.p !== ph) { ph = s.p; $('hud').hidden = ph !== 'play'; $('lob').hidden = ph !== 'lobby'; $('end').hidden = true; if (ph === 'end') setTimeout(() => { if (ph === 'end') $('end').hidden = false; }, 2600); if (ph === 'end' && s.r) result(s.r); }
+  if (s.p !== 'play') return; const [a, b] = MIS(s); $('mt').textContent = a; $('mb').style.width = b * 100 + '%'; $('pz').hidden = !s.q; const z = L.filter(p => p.out).length; $('cnt').innerHTML = `${s.s}단계 / 4<br>${s.t / 60 | 0}분 ${s.t % 60}초<br>깨어 있음 ${L.length - z}명<br>잠듦 ${z}명`; if (s.m[0] !== msgId) { msgId = s.m[0]; toast(s.m[1]); }
+}
+function result(r) { $('et').textContent = r.star === 3 ? '모두 함께 탈출 성공!' : r.star ? '탈출 성공!' : '다음엔 더 많이 태워요'; $('es').innerHTML = '★'.repeat(r.star) + '<i>' + '★'.repeat(3 - r.star) + '</i>'; $('ed').textContent = `${r.all}명 가운데 ${r.ok}명이 버스를 탔어요. 걸린 시간 ${r.sec / 60 | 0}분 ${r.sec % 60}초`; $('ea').innerHTML = r.aw.map(a => `<div><img alt="" src="${faces[a[3]]}"><small>${a[0]}</small><b>${esc(a[1])}</b></div>`).join(''); }
+let lt = performance.now(), mT = 0, fol = 0, fT = 0;
+function step(now) {
+  const dt = Math.min(0.1, (now - lt) / 1000); lt = now; const s = S;
+  if (s && s.p === 'play') {
+    if (camM === 1) { cam.x = 50; cam.z = 19; cam.d = Math.max(62, 118 / view.cam.aspect); }
+    else if (camM === 2 && L.length) { if ((fT -= dt) < 0) { fT = 8; const c = L.filter(p => p.out).concat(L); fol = c[Math.random() * Math.min(c.length, 12) | 0].num; } const e = view.P.get(fol); if (e) { cam.x = e.x; cam.z = e.z; cam.d = 16; } }
+    else { const Q = L.filter(p => MAP.zoneOf(p.x) === s.s), A = Q.length ? Q : L; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of A) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); } if (A.length) { cam.x = (x0 + x1) / 2; cam.z = (z0 + z1) / 2 + 0.5; cam.d = Math.min(44, Math.max(20, (z1 - z0) * 1.15 + 9, (x1 - x0) * 1.25 / view.cam.aspect * 1.1 + 9)); } }
+  } else if (s && s.p === 'end') { cam.x = 90; cam.z = 18; cam.d = 22; } else { cam.x = 13; cam.z = 18; cam.d = 30; }
+  view.draw(now, dt, cam); if (s && (mT -= dt) < 0 && s.p === 'play') { mT = 0.25; view.drawMini($('mm').getContext('2d'), 600, 216, s, L, null); }
+}
+function loop(now) { requestAnimationFrame(loop); if (!window.HOLD && !document.hidden) step(now); }
+}
+</script>
+</body>
+</html>

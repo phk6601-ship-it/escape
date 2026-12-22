@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강북 탈출대 규칙</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:var(--ink);display:grid;place-items:center;cursor:pointer}
+#s{width:min(100vw,177.78vh);aspect-ratio:16/9;background:var(--sun);container-type:inline-size;position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:3cqw;align-items:center;padding:4cqw}
+#s.z{background:var(--dusk)}#s.one{grid-template-columns:1fr;text-align:center}
+#s img.p{width:100%;border:.45cqw solid var(--ink);border-radius:1.6cqw;display:block}
+h1{font-size:7cqw}h2{font-size:4.7cqw}p{font-size:2.35cqw;line-height:1.45;margin-top:1.4cqw}
+.g{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2cqw;margin-top:2cqw}.g div{background:var(--paper);border:.35cqw solid var(--ink);border-radius:1.4cqw;padding:.6cqw .4cqw 1cqw;font:400 2.1cqw/1.25 Jua,sans-serif}.g img{height:14cqw;display:block;margin:auto}.g small{display:block;font:1.5cqw/1.35 'IBM Plex Sans KR',sans-serif}
+#n{position:absolute;right:2cqw;bottom:1.4cqw;font:400 1.7cqw Jua,sans-serif}#f{position:absolute;left:2cqw;bottom:1.2cqw;font-size:1.5cqw;min-height:0;padding:.5cqw 1.2cqw;border-width:.25cqw}
+</style>
+</head>
+<body>
+<div id="s"></div>
+<script src="three.min.js"></script><script src="characters.js"></script><script src="world.js"></script><script src="net.js"></script><script src="view.js"></script>
+<script>
+{
+let F = {}; try { F = View.faces(260); } catch (e) {}
+const T = i => GB.INFO.find(q => q.id === i), pic = (n, h, ...p) => `<img class="p" alt="" src="how-${n}.jpg"><div><h2>${h}</h2>${p.map(q => `<p>${q}</p>`).join('')}</div>`;
+const grid = (a, f) => '<div class="g">' + a.map(i => `<div><img alt="" src="${F[i] || ''}">${T(i).name}<small>${f(T(i))}</small></div>`).join('') + '</div>';
+const P = [
+  ['one', `<div><h1>강북 탈출대</h1><p>학교에 졸음이 퍼졌어요. 우리 반이 힘을 모아 모두 함께 버스를 타요!</p>${grid(['pillow', 'science', 'radio', 'art', 'lunch', 'locker'], i => i.kind === 'student' ? i.club : '졸음 좀비')}</div>`],
+  ['one', `<div><h2>내 능력을 골라요</h2><p>모둠 친구끼리 서로 다른 능력을 고르면 훨씬 쉬워요. 능력은 11초마다 쓸 수 있어요.</p>${grid(SK, i => i.text)}</div>`],
+  ['one z', `<div><h2>졸음 좀비를 조심해요</h2><p>빨간 자리가 보이면 얼른 피해요. 깨우기 단추를 여러 번 누르면 잠에서 깨요.</p>${grid(ZK, i => i.text)}</div>`],
+  ['', pic('z', '잠든 친구를 깨워요', '졸음이 가득 차면 잠들어요. 잠들어도 천천히 걸을 수 있어요.', '친구가 3초쯤 곁에 있으면 깨어나요. 여럿이 가면 더 빨라요.')],
+  ['', pic('1', '1단계. 열쇠를 찾아요', '교실에 있는 열쇠를 찾아 파란 문으로 가져와요.', '한 번에 하나만 들 수 있어요. 잠들면 떨어뜨려요.')],
+  ['', pic('2', '2단계. 불을 켜요', '네 방에 있는 동그란 스위치를 정해진 인원이 함께 밟아요.', '한 방에 다 몰리지 말고 나누어 가요.')],
+  ['', pic('3', '3단계. 사물함 대장', '종 세 개를 동시에 울리면 대장의 문이 11초 동안 열려요.', '문이 열렸을 때 모두 함께 깨우기!')],
+  ['', pic('4', '4단계. 버스를 타요', '버스 문이 열릴 때까지 서로 지켜요.', '잠든 친구까지 모두 깨워서 태워야 별 세 개예요.')],
+  ['one', `<div><h2>우리의 약속</h2><p style="font-size:3.2cqw">혼자 먼저 가지 않고 잠든 친구를 챙겨요.</p><p style="font-size:3.2cqw">친구를 탓하지 않고 “내가 갈게!”라고 말해요.</p><p style="font-size:3.2cqw">태블릿은 자리에 앉아 두 손으로 해요.</p><p style="font-size:3.2cqw">선생님이 멈추면 바로 손을 내려놓아요.</p></div>`],
+];
+let i = 0; const s = document.getElementById('s'), show = () => { s.className = P[i][0]; s.innerHTML = P[i][1] + `<span id="n">${i + 1} / ${P.length}</span><button id="f">전체 화면</button>`; }, go = d => { i = Math.max(0, Math.min(P.length - 1, i + d)); show(); };
+show(); document.body.onclick = e => { if (e.target.id === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); return; } go(e.clientX < innerWidth * 0.25 ? -1 : 1); };
+addEventListener('keydown', e => { if (/Right|Space|PageDown|Enter/.test(e.code)) go(1); if (/Left|PageUp/.test(e.code)) go(-1); }); window.HOW = go;
+}
+</script>
+</body>
+</html>
