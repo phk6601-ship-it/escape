@@ -6,7 +6,7 @@
 <title>강북 탈출대</title>
 <meta name="claude:search" content="학생들이 함께 졸음 좀비를 깨우며 학교를 탈출하는 3D 협동 게임. 동아리 캐릭터 여섯 가지 중 하나를 골라 열쇠 찾기, 전등 켜기, 사물함 대장 깨우기, 버스 타기 네 단계를 지난다. 위에서 내려다보는 만화풍 교실 액션 게임.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <style>
 #join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;max-width:1240px;margin:auto}
 #join h1{grid-column:1/-1;font-size:clamp(34px,5vw,52px)}#join h3{font-size:21px;margin:0 0 8px}#join .card>*+h3{margin-top:16px}
@@ -58,14 +58,14 @@
   <div id="solo" hidden><div class="row" id="sb"></div><div class="row" id="sd"></div><button id="smix">모둠 다시 섞기</button><button class="go" id="sg">출발!</button><p>왼쪽을 끌어 움직이고, 오른쪽 단추로 때려서 깨워요. 초록 자리에 있는 무기를 주워 보세요. 컴퓨터는 방향키와 스페이스, 시프트 키예요.</p></div></div></div>
 <div class="page" id="end" hidden><div class="card"><h2 id="et"></h2><div class="stars" id="es"></div><p id="ed" style="font-size:20px"></p><div class="aw" id="ea"></div><div id="eb" hidden style="margin-top:16px"><button class="go" id="again">다시 하기</button></div></div></div>
 <div id="lock" hidden><div><img id="li" alt=""><h1>지금은 잠겨 있어요</h1><p id="lt">선생님이 열어 주시면 저절로 시작돼요.</p></div></div>
-<script src="three.min.js?v=4"></script><script src="characters.js?v=4"></script><script src="world.js?v=4"></script><script src="net.js?v=4"></script><script src="view.js?v=4"></script>
+<script src="three.min.js?v=5"></script><script src="characters.js?v=5"></script><script src="world.js?v=5"></script><script src="net.js?v=5"></script><script src="view.js?v=5"></script>
 <script>
 {
 const $ = i => document.getElementById(i), Qs = new URLSearchParams(location.search), DEMO = Qs.has('demo'), INFO = id => GB.INFO.find(i => i.id === id);
 let SOLO = !!window.GBE_SOLO || Qs.has('teacher');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const dev = LS.get('dev') || Math.random().toString(36).slice(2, 9); LS.set('dev', dev);
-let net, view, host, ban, me = 0, who = {}, S = null, L = [], ctl = null, linked = true, lastSnap = 0, faces = {}, own = { x: 4, z: 18, dir: 1.5, mv: 0 }, tp = -1, mine = null, na = 0, ns = 0, acd = 0, scd = 0, locked = false, rm = 0, sent = '', sentT = 0, msgId = 0, Zs = [], kx = 0, kz = 0, combo = 0, cbT = 0, wNow = '';
+let net, view, host, ban, me = 0, who = {}, S = null, L = [], ctl = null, linked = true, offT = 0, lastSnap = 0, faces = {}, own = { x: 4, z: 18, dir: 1.5, mv: 0 }, tp = -1, mine = null, na = 0, ns = 0, acd = 0, scd = 0, locked = false, rm = 0, sent = '', sentT = 0, msgId = 0, Zs = [], kx = 0, kz = 0, combo = 0, cbT = 0, wNow = '';
 const pick = Object.assign({ n: 0, name: '', c: '' }, SOLO ? { n: 7, name: '홍균', c: 'science' } : LS.get('pick') || {});
 if (pick.n > MAXN) pick.n = 0;
 const page = id => { for (const p of ['ban', 'wait', 'jp', 'room', 'end']) $(p).hidden = p !== id; $('hud').hidden = id !== 'play'; };
@@ -86,16 +86,16 @@ async function boot() {
   if (SOLO) { host = new Host(net); host.locked = false; ctl = { open: true, at: Date.now() }; ticker(33, () => host.step(performance.now())); window.HOST = host; }
   else net.on('ctl', v => { ctl = v; chk(); });
   net.child('tm', (k, v) => { TM[k] = v ?? undefined; if (who[k]) who[k].tm = teamOf(+k, who[k]); if (!$('room').hidden) mates(); });
-  net.child('who', (k, v) => { k = +k; if (v) who[k] = { ...v, tm: teamOf(k, v) }; else { delete who[k]; if (k === me) { me = 0; LS.set('pick', null); pick.n = 0; showJoin(); } } view.who = who; if (!$('jp').hidden) nums(); if (!$('room').hidden) mates(); });
+  net.child('who', (k, v) => { k = +k; if (k === me && v && v.on === false && v.id === dev && linked) { const w = { ...v, on: true }; net.bye('who/' + me, v); net.set('who/' + me, w); } if (v) who[k] = { ...v, tm: teamOf(k, v) }; else { delete who[k]; if (k === me) { me = 0; LS.set('pick', null); pick.n = 0; showJoin(); } } view.who = who; if (!$('jp').hidden) nums(); if (!$('room').hidden) mates(); });
   net.on('snap', j => { if (j) snap(JSON.parse(j)); });
-  net.link(v => { linked = v; if (v && me) enter(); chk(); });
+  net.link(v => { linked = v; if (!v) offT = performance.now(); if (v && me) enter(); chk(); });
   if (pick.n && pick.c && !SOLO && (!who[pick.n] || who[pick.n].id === dev || await free(pick.n))) enter(); else showJoin();
   setInterval(chk, 700); requestAnimationFrame(loop);
 }
 const free = async n => { const v = await net.get('who/' + n); return !v || v.id === dev || v.on === false; };
 function askPw() { return new Promise(ok => { page('wait'); $('wt').innerHTML = '선생님 시연 <form id="pw" style="max-width:300px;margin:20px auto;display:grid;gap:10px"><input type="tel" id="pi" placeholder="확인 번호" autocomplete="off"><button class="go">열기</button></form>'; $('pw').onsubmit = e => { e.preventDefault(); if ($('pi').value === '1234') { $('wt').textContent = '학교를 준비하는 중'; ok(true); } else { $('pi').value = ''; $('pi').placeholder = '다시 적어 주세요'; } }; }); }
 function chk() {
-  let t = ''; if (!SOLO) { if (!linked) t = '인터넷 연결을 다시 찾고 있어요.'; else if (!ctl || !ctl.open || net.now() - ctl.at > 432e5) t = '선생님이 열어 주시면 저절로 시작돼요.'; else if (lastSnap && performance.now() - lastSnap > 8000) t = '선생님 화면과 연결을 기다리고 있어요.'; }
+  let t = ''; if (!SOLO) { if (!linked && performance.now() - offT > 4000) t = '인터넷 연결을 다시 찾고 있어요.'; else if (!ctl || !ctl.open || net.now() - ctl.at > 432e5) t = '선생님이 열어 주시면 저절로 시작돼요.'; else if (lastSnap && performance.now() - lastSnap > 12000) t = '선생님 화면과 연결을 기다리고 있어요.'; }
   locked = !!t; $('lock').hidden = !t || !$('ban').hidden; if (t) { $('lt').textContent = t; stop(); }
 }
 /* 들어가기 */

@@ -24,7 +24,7 @@ class NetFire {
   on(p, cb) { this.r.child(p).on('value', s => cb(s.val()), e => this.err && this.err(e)); }
   child(p, cb) { const q = this.r.child(p), f = s => cb(s.key, s.val()); q.on('child_added', f, e => this.err && this.err(e)); q.on('child_changed', f); q.on('child_removed', s => cb(s.key, null)); }
   set(p, v) { return this.r.child(p).set(v).catch(e => { if (this.err) this.err(e); }); }
-  async get(p) { return (await this.r.child(p).get()).val(); }
+  async get(p) { return (await this.r.child(p).once('value')).val(); }
   bye(p, v) { const d = this.r.child(p).onDisconnect(); return v === undefined ? d.cancel() : d.set(v); }
   link(cb) { this.db.ref('.info/connected').on('value', s => cb(!!s.val())); }
 }

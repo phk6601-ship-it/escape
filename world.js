@@ -354,7 +354,9 @@ class Host {
     if (this.F.length) s.f = this.F.map(f => [f.id, f.k, r(f.x), r(f.z), f.v]);
     if (this.stage === 4 && this.phase === 'play') s.b = this.ready ? Math.max(0, Math.round(this.bus - (this.t - this.st4))) : -Math.max(1, Math.round(this.wait - (this.t - this.st)));
     if (this.result) s.r = this.result;
-    const j = JSON.stringify(s); if (!force && this.phase !== 'play' && j === this.lastJ && performance.now() - this.lastS < 1800) return; this.lastJ = j; this.lastS = performance.now(); this.net.set('snap', j);
+    const j = JSON.stringify(s); if (this.mute) return; if (!force && (this.phase !== 'play' || this.paused) && j === this.lastJ && performance.now() - this.lastS < 1800) return; this.lastJ = j; this.lastS = performance.now();
+    /* h는 살아 있다는 신호. 내용이 똑같으면 Firebase가 학생에게 알리지 않으므로 매번 바꾼다 */
+    this.hb = ((this.hb || 0) + 1) % 1000; this.net.set('snap', `${j.slice(0, -1)},"h":${this.hb}}`);
   }
 }
 const i3 = n => n % 3 === 0;
