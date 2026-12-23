@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>강북 탈출대 규칙</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
 body{background:var(--ink);display:grid;place-items:center;cursor:pointer}
 #s{width:min(100vw,177.78vh);aspect-ratio:16/9;background:var(--sun);container-type:inline-size;position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:3cqw;align-items:center;padding:4cqw}
@@ -18,7 +18,7 @@ h1{font-size:7cqw}h2{font-size:4.7cqw}p{font-size:2.35cqw;line-height:1.45;margi
 </head>
 <body>
 <div id="s"></div>
-<script src="three.min.js?v=5"></script><script src="characters.js?v=5"></script><script src="world.js?v=5"></script><script src="net.js?v=5"></script><script src="view.js?v=5"></script>
+<script src="three.min.js?v=6"></script><script src="characters.js?v=6"></script><script src="world.js?v=6"></script><script src="net.js?v=6"></script><script src="icons.js?v=6"></script><script src="view.js?v=6"></script>
 <script>
 {
 let F = {}; try { F = View.faces(260); } catch (e) {}
@@ -31,10 +31,13 @@ const P = [
   ['', pic('w', '무기로 때려서 깨워요', '처음엔 뿅망치예요. 초록 자리에 있는 무기를 주우면 더 세져요.', '<b>도깨비방망이</b>는 한 방이 세고, <b>빗자루</b>는 둘레를 싹 쓸고, <b>물풍선</b>은 멀리 던져요.', '쓸 수 있는 횟수가 정해져 있어요.')],
   ['', pic('g', '붙잡히면 연타!', '베개 좀비가 껴안으면 움직일 수 없어요. 단추를 빠르게 눌러 빠져나와요.', '친구가 그 좀비를 때려 줘도 바로 풀려나요.')],
   ['', pic('z', '잠든 친구를 깨워요', '졸음이 가득 차면 잠들어요. 잠들어도 천천히 걸을 수 있어요.', '친구가 3초쯤 곁에 있으면 깨어나요. 여럿이 가면 더 빨라요.')],
-  ['', pic('1', '1단계. 열쇠를 찾아요', '교실에 있는 열쇠를 찾아 파란 문으로 가져와요.', '한 번에 하나만 들 수 있어요. 잠들면 떨어뜨려요.')],
-  ['', pic('2', '2단계. 불을 켜요', '네 방에 있는 동그란 스위치를 정해진 인원이 함께 밟아요.', '한 방에 다 몰리지 말고 나누어 가요.')],
-  ['', pic('3', '3단계. 사물함 대장', '종 세 개를 동시에 울리면 대장의 문이 11초 동안 열려요.', '문이 열렸을 때 모두 달려들어 때려요!')],
-  ['', pic('4', '4단계. 버스를 타요', '버스 문이 열릴 때까지 서로 지켜요.', '잠든 친구까지 모두 깨워서 태워야 별 세 개예요.')],
+  ['', pic('1', '1단계. 우리 모둠 색 열쇠', '열쇠는 자기 모둠 색만 들 수 있어요. 먼저 끝난 모둠은 다른 모둠을 지켜 줘요.', '열쇠를 다 모으면 문이 천천히 열려요. 여럿이 문 옆에 있어야 계속 열려요.')],
+  ['', pic('2', '2단계. 불을 켜고 숫자 찾기', '네 방의 스위치를 정해진 인원이 함께 밟아 불을 켜요.', '불이 켜진 방에 가까이 가면 계산식이 보여요. 답이 암호 숫자예요. 큰 소리로 알려 줘요!')],
+  ['', pic('c', '보라색 문에 암호 넣기', '과학실, 도서관, 급식실, 방송실 순서로 네 숫자를 넣어요.', '틀리면 경보가 울려 좀비가 몰려와요. 서로 확인하고 눌러요.')],
+  ['', pic('3', '3단계. 사물함 대장', '종 세 개를 동시에 울리면 문이 열려요. 때리다가 빨간 원이 뜨면 물러나요.', '힘이 줄 때마다 더 사나워지고, 마지막에는 불까지 꺼져요.')],
+  ['', pic('4', '4단계. 연료를 싣고 출발', '연료통을 버스로 날라요. 혼자 들면 느리고, 친구가 옆에 있으면 빨라요. 든 채로는 못 때려요.', '연료를 다 채우면 잠든 친구까지 깨워서 모두 태워요.')],
+  ['', pic('u', '단계마다 더 강해져요', '단계를 깨면 카드 세 장 중 하나를 골라요. 모둠끼리 다르게 고르면 좋아요.', '정전, 좀비 떼 같은 돌발 상황도 생겨요. 금색 좀비는 세지만 무기를 떨어뜨려요.')],
+  ['z', pic('z', '하트를 지켜요', '잠든 친구를 30초 넘게 그냥 두거나 모두 잠들면 반 전체 하트가 하나 줄어요.', '하트가 모두 없어지면 게임이 끝나요. 혼자 다니지 말고 뭉쳐 다녀요!')],
   ['one', `<div><h2>우리의 약속</h2><p style="font-size:3.2cqw">혼자 먼저 가지 않고 잠든 친구를 챙겨요.</p><p style="font-size:3.2cqw">친구를 탓하지 않고 “내가 갈게!”라고 말해요.</p><p style="font-size:3.2cqw">태블릿은 자리에 앉아 두 손으로 해요.</p><p style="font-size:3.2cqw">선생님이 멈추면 바로 손을 내려놓아요.</p></div>`],
 ];
 let i = 0; const s = document.getElementById('s'), show = () => { s.className = P[i][0]; s.innerHTML = P[i][1] + `<span id="n">${i + 1} / ${P.length}</span><button id="f">전체 화면</button>`; }, go = d => { i = Math.max(0, Math.min(P.length - 1, i + d)); show(); };

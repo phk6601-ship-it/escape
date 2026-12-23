@@ -6,7 +6,7 @@
 <title>강북 탈출대</title>
 <meta name="claude:search" content="학생들이 함께 졸음 좀비를 깨우며 학교를 탈출하는 3D 협동 게임. 동아리 캐릭터 여섯 가지 중 하나를 골라 열쇠 찾기, 전등 켜기, 사물함 대장 깨우기, 버스 타기 네 단계를 지난다. 위에서 내려다보는 만화풍 교실 액션 게임.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
 #join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;max-width:1240px;margin:auto}
 #join h1{grid-column:1/-1;font-size:clamp(34px,5vw,52px)}#join h3{font-size:21px;margin:0 0 8px}#join .card>*+h3{margin-top:16px}
@@ -24,6 +24,12 @@
 #qv{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at 50% 52%,transparent 0 9vmin,rgba(42,33,64,.5) 10vmin 11vmin,transparent 11.2vmin),repeating-conic-gradient(#ef7f6b 0 25%,#ffd27a 0 50%) 0 0/170px 170px;-webkit-mask:radial-gradient(circle at 50% 52%,transparent 0 9vmin,#000 9.3vmin);mask:radial-gradient(circle at 50% 52%,transparent 0 9vmin,#000 9.3vmin)}#qv.on{opacity:.96}
 #gb{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);z-index:4;background:var(--red);color:#fff;border:4px solid var(--ink);border-radius:18px;padding:8px 24px;font:400 28px/1.2 Jua,sans-serif;text-align:center;width:max-content;max-width:80vw}
 #cb{position:absolute;right:34px;bottom:172px;z-index:3;font:400 34px/1 Jua,sans-serif;color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .2s}#cb.on{opacity:1}
+#hh{display:flex;justify-content:center;gap:2px;margin-top:4px}#hh img{width:22px;height:22px}
+#dk{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(circle at 50% 52%,transparent 0 16vmin,rgba(16,11,36,.93) 34vmin)}#dk.on{opacity:1}
+#evb{position:absolute;left:50%;top:50%;transform:translate(-50%,-130%);z-index:4;font:400 clamp(40px,7vw,76px)/1 Jua,sans-serif;color:#ff6a55;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .25s}#evb.on{opacity:1}
+#kp{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:min(330px,80vw);padding:12px 14px;text-align:center}#kp .cs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#kp .cs div{border:3px solid var(--ink);border-radius:12px;background:#fff;font:400 30px/1.2 Jua,sans-serif;height:62px}#kp .cs small{display:block;font:400 14px/1.3 Jua,sans-serif;background:#8c6fc0;color:#fff;border-radius:8px 8px 0 0}#kp .ks{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#kp .ks button{padding:0;min-height:44px;font-size:21px}
+#up{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;text-align:center;width:min(620px,92vw);padding:14px}#up h2{font-size:26px;margin-bottom:10px}#up>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#up button{background:#fff;padding:10px 8px;font-size:22px;line-height:1.15}#up img{height:62px;display:block;margin:0 auto 6px}#up small{display:block;font:15px/1.35 'IBM Plex Sans KR',sans-serif;margin-top:4px}
+#own{position:absolute;left:12px;top:112px;z-index:3;display:flex;gap:4px}#own img{width:30px;height:30px;background:var(--paper);border:3px solid var(--ink);border-radius:9px;padding:2px}
 #zt{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:4;background:#d8d3f5;border:4px solid var(--ink);border-radius:18px;padding:10px 22px;text-align:center;width:max-content;max-width:80vw}#zt b{font:400 26px Jua,sans-serif;display:block}
 #room{display:grid;place-items:center}#room .card{width:min(820px,100%);text-align:center}#room h2{font-size:36px}#mates{justify-content:center;margin:14px 0}#mates span{border:3px solid var(--ink);border-radius:12px;padding:3px 12px;font:400 18px Jua,sans-serif}
 #solo{border-top:3px dashed var(--ink);margin-top:16px;padding-top:16px;display:grid;gap:12px;justify-items:center}
@@ -36,9 +42,11 @@
 <body>
 <div id="stage"><canvas id="v" aria-label="게임 화면"></canvas>
   <div id="hud" hidden>
-    <div id="zz"></div><div id="qv"></div><div id="cb"></div><div id="gb" hidden></div>
+    <div id="dk"></div><div id="zz"></div><div id="qv"></div><div id="cb"></div><div id="gb" hidden></div>
     <div id="meb"><span class="j" id="mn"></span><div class="bar" id="sl"><i></i></div><small id="ms">졸음</small></div>
-    <div id="mission"><b id="mt"></b><div class="bar"><i id="mb"></i></div></div>
+    <div id="mission"><b id="mt"></b><div class="bar"><i id="mb"></i></div><div id="hh"></div></div><div id="own"></div><div id="evb"></div>
+    <div id="kp" class="card" hidden><div class="cs" id="kc"></div><div class="ks" id="kk"></div></div>
+    <div id="up" class="card" hidden><h2>더 강해져요! 하나를 골라요</h2><div id="uc"></div></div>
     <canvas id="mm" width="460" height="166" aria-label="학교 지도"></canvas>
     <div id="toast" role="status"></div>
     <div id="stk"><div id="base"><div id="knob"></div></div></div>
@@ -58,7 +66,7 @@
   <div id="solo" hidden><div class="row" id="sb"></div><div class="row" id="sd"></div><button id="smix">모둠 다시 섞기</button><button class="go" id="sg">출발!</button><p>왼쪽을 끌어 움직이고, 오른쪽 단추로 때려서 깨워요. 초록 자리에 있는 무기를 주워 보세요. 컴퓨터는 방향키와 스페이스, 시프트 키예요.</p></div></div></div>
 <div class="page" id="end" hidden><div class="card"><h2 id="et"></h2><div class="stars" id="es"></div><p id="ed" style="font-size:20px"></p><div class="aw" id="ea"></div><div id="eb" hidden style="margin-top:16px"><button class="go" id="again">다시 하기</button></div></div></div>
 <div id="lock" hidden><div><img id="li" alt=""><h1>지금은 잠겨 있어요</h1><p id="lt">선생님이 열어 주시면 저절로 시작돼요.</p></div></div>
-<script src="three.min.js?v=5"></script><script src="characters.js?v=5"></script><script src="world.js?v=5"></script><script src="net.js?v=5"></script><script src="view.js?v=5"></script>
+<script src="three.min.js?v=6"></script><script src="characters.js?v=6"></script><script src="world.js?v=6"></script><script src="net.js?v=6"></script><script src="icons.js?v=6"></script><script src="view.js?v=6"></script>
 <script>
 {
 const $ = i => document.getElementById(i), Qs = new URLSearchParams(location.search), DEMO = Qs.has('demo'), INFO = id => GB.INFO.find(i => i.id === id);
@@ -112,11 +120,11 @@ function enter() {
 $('chg').onclick = showJoin;
 function mates() { const mt = teamOf(me), a = Object.entries(who).filter(([, w]) => w.on !== false).sort((p, q) => (q[1].tm === mt) - (p[1].tm === mt) || p[1].tm - q[1].tm); $('myt').textContent = `나는 ${mt + 1}모둠`; $('myt').style.background = GB.TEAMS[mt].c; $('mates').innerHTML = a.map(([, w]) => `<span style="background:${GB.TEAMS[w.tm].c}">${esc(w.n)}</span>`).join(''); $('rn').textContent = `지금 ${a.length}명이 모였어요.`; }
 /* 혼자 해 보기 */
-const so = { bots: 14, diff: 'normal' };
-function solo() { $('rt').textContent = 'AI 친구들과 해 보기'; $('solo').hidden = false; $('sb').innerHTML = 'AI 친구 ' + [4, 9, 14, 24].map(n => `<button data-v="${n}" aria-pressed="${so.bots === n}">${n}명</button>`).join(''); $('sd').innerHTML = '난이도 ' + [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']].map(([k, n]) => `<button data-v="${k}" aria-pressed="${so.diff === k}">${n}</button>`).join(''); }
+const so = { bots: 14, diff: 'normal', len: 'normal' };
+function solo() { $('rt').textContent = 'AI 친구들과 해 보기'; $('solo').hidden = false; $('sb').innerHTML = 'AI 친구 ' + [4, 9, 14, 24].map(n => `<button data-v="${n}" aria-pressed="${so.bots === n}">${n}명</button>`).join(''); $('sd').innerHTML = '난이도 ' + [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움'], ['hell', '아주 어려움']].map(([k, n]) => `<button data-v="${k}" aria-pressed="${so.diff === k}">${n}</button>`).join(''); }
 $('sb').onclick = e => { if (e.target.dataset.v) { so.bots = +e.target.dataset.v; solo(); host.setBots(so.bots); } }; $('sd').onclick = e => { if (e.target.dataset.v) { so.diff = e.target.dataset.v; solo(); } };
 $('smix').onclick = () => mixTeams(net, who, 6);
-$('sg').onclick = () => { SND.wake(); host.start({ diff: so.diff }); }; $('again').onclick = () => host.lobby();
+$('sg').onclick = () => { SND.wake(); host.start({ diff: so.diff, len: so.len }); }; $('again').onclick = () => host.lobby();
 /* 소식 받기 */
 let ph = '';
 function state(force) {
@@ -126,11 +134,27 @@ function state(force) {
 function snap(s) {
   lastSnap = performance.now(); S = s; L = PK.players(s.l); Zs = PK.zombies(s.z); mine = L.find(p => p.num === me); if (mine && mine.tp !== tp) { tp = mine.tp; own.x = mine.x; own.z = mine.z; own.dir = mine.dir; view.look.x = own.x; view.look.z = own.z; }
   view.feed(s, L, Zs, lastSnap); state(); if (s.p !== 'play') return;
-  const [a, b] = MIS(s); $('mt').textContent = a; $('mb').style.width = b * 100 + '%'; $('pz').hidden = !s.q; if (s.m[0] !== msgId) { msgId = s.m[0]; toast(s.m[1]); }
-  if (mine) { $('sl').firstChild.style.width = mine.sleep + '%'; $('sl').classList.toggle('hi', mine.sleep > 65); $('zz').classList.toggle('on', mine.out); $('zt').hidden = !mine.out; $('qv').classList.toggle('on', mine.blind); const gb = mine.grab ? '붙잡혔다! 단추를 연타!' : mine.blind ? '이불에 덮였다! 연타해서 벗기기!' : ''; $('gb').hidden = !gb; $('gb').textContent = gb; const wn = gb ? '연타!|빨리빨리' : WP[mine.w].n + '|' + (mine.u ? mine.u + '번 남음' : '때리기'); if (wn !== wNow) { wNow = wn; const [q, k] = wn.split('|'); $('bA').innerHTML = `<b>${q.length > 4 ? '도깨비<br>방망이' : q}</b><small>${k}</small>`; $('bA').classList.toggle('mash', !!gb); } $('ms').textContent = mine.key ? '열쇠를 들고 있어요' : mine.haste ? '빨라졌어요!' : mine.slow ? '느려졌어요' : '졸음'; }
+  if (s.s === 1 && who[me] && s.tk && !s.n) { const k = s.tk[who[me].tm]; if (k && k[0] >= k[1]) s.done1 = 1; }
+  const [a, b] = MIS(s); $('mt').textContent = s.done1 ? `우리 모둠은 끝! 다른 모둠을 지켜 줘요 ${s.d[0]}/${s.d[1]}` : a; $('mb').style.width = b * 100 + '%'; $('pz').hidden = !s.q; extra(s); if (s.m[0] !== msgId) { msgId = s.m[0]; toast(s.m[1]); }
+  if (mine) { $('sl').firstChild.style.width = mine.sleep + '%'; $('sl').classList.toggle('hi', mine.sleep > 65); $('zz').classList.toggle('on', mine.out); $('zt').hidden = !mine.out; $('qv').classList.toggle('on', mine.blind); const gb = mine.grab ? '붙잡혔다! 단추를 연타!' : mine.blind ? '이불에 덮였다! 연타해서 벗기기!' : ''; $('gb').hidden = !gb; $('gb').textContent = gb; const wn = gb ? '연타!|빨리빨리' : WP[mine.w].n + '|' + (mine.u ? mine.u + '번 남음' : '때리기'); if (wn !== wNow) { wNow = wn; const [q, k] = wn.split('|'); $('bA').innerHTML = `<b>${q.length > 4 ? '도깨비<br>방망이' : q}</b><small>${k}</small>`; $('bA').classList.toggle('mash', !!gb); } const mtk = s.tk && s.tk[who[me].tm]; $('ms').textContent = mine.fuel ? '연료통을 들었어요' : mine.key ? '열쇠를 들고 있어요' : mtk && !s.n ? `우리 모둠 열쇠 ${Math.min(...mtk)}/${mtk[1]}` : mine.haste ? '빨라졌어요!' : mine.slow ? '느려졌어요' : '졸음'; }
 }
+/* 암호판과 성장 카드 */
+let code = '', dq = Math.random() * 1e6 | 0, upFor = 0, evOn = 0, hhS = '', upS = -1; const RN = ['과학실', '도서관', '급식실', '방송실'];
+const tell = v => net.set('do/' + me, v + ',' + (++dq));
+$('kk').innerHTML = [1, 2, 3, 4, 5, '지움', 6, 7, 8, 9, 0, '확인'].map(k => `<button data-k="${k}" ${k === '지움' || k === '확인' ? `style="font-size:16px;background:var(--${k === '확인' ? 'mint' : 'sun'})"` : ''}>${k}</button>`).join('');
+const drawCode = () => { $('kc').innerHTML = RN.map((r, i) => `<div><small>${r}</small>${code[i] ?? ''}</div>`).join(''); };
+$('kk').onclick = e => { const k = e.target.dataset.k; if (!k) return; if (k === '지움') code = code.slice(0, -1); else if (k === '확인') { if (code.length === 4) { tell('c,' + code); code = ''; } } else if (code.length < 4) code += k; drawCode(); };
+const bitn = v => { let c = 0; while (v) { c += v & 1; v >>= 1; } return c; };
+function extra(s) {
+  const h = String(s.hh); if (h !== hhS) { hhS = h; $('hh').innerHTML = hearts(s.hh); }
+  const ev = s.v ? s.v[0] : 0; $('dk').classList.toggle('on', ev === 1); if (ev !== evOn) { evOn = ev; if (ev) { $('evb').textContent = EV[ev].n + '!'; $('evb').classList.add('on'); setTimeout(() => $('evb').classList.remove('on'), 1700); } }
+  if (!mine) return; if (upS !== mine.ups) { upS = mine.ups; $('own').innerHTML = UP.map((u, i) => (upS >> i) & 1 ? `<img alt="${u.n}" title="${u.n}" src="${ICON['u' + i]}">` : '').join(''); }
+  const kp = s.s === 2 && s.n && !s.cc && !mine.out && Math.hypot(own.x - 57.3, own.z - 18) < 3.6; if (kp === $('kp').hidden) { $('kp').hidden = !kp; code = ''; drawCode(); }
+  const want = bitn(mine.ups) < s.s - 1; if (want && upFor !== s.s * 100 + bitn(mine.ups)) { upFor = s.s * 100 + bitn(mine.ups); const a = [0, 1, 2, 3, 4, 5].filter(i => !((mine.ups >> i) & 1)).sort(() => Math.random() - 0.5).slice(0, 3); $('uc').innerHTML = a.map(i => `<button data-u="${i}"><img alt="" src="${ICON['u' + i]}">${UP[i].n}<small>${UP[i].t}</small></button>`).join(''); $('up').hidden = false; } if (!want) $('up').hidden = true;
+}
+$('uc').onclick = e => { const b = e.target.closest('button'); if (b) { tell('u,' + b.dataset.u); $('up').hidden = true; } };
 let tH; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(tH); tH = setTimeout(() => $('toast').classList.remove('on'), 3400); }
-function result(r) { if (!r) return; $('et').textContent = r.star === 3 ? '모두 함께 탈출 성공!' : r.star ? '탈출 성공!' : '다음엔 더 많이 태워요'; $('es').innerHTML = '★'.repeat(r.star) + '<i>' + '★'.repeat(3 - r.star) + '</i>'; $('ed').textContent = `${r.all}명 가운데 ${r.ok}명이 버스를 탔어요. 걸린 시간 ${r.sec / 60 | 0}분 ${r.sec % 60}초`; $('ea').innerHTML = r.aw.map(a => `<div><img alt="" src="${faces[a[3]]}"><small>${a[0]}</small><b>${esc(a[1])}</b></div>`).join(''); $('eb').hidden = !SOLO; }
+function result(r) { if (!r) return; $('et').textContent = r.fail ? `${r.fail}단계에서 모두 잠들었어요` : r.star === 3 ? '모두 함께 탈출 성공!' : r.star ? '탈출 성공!' : '다음엔 더 많이 태워요'; $('es').innerHTML = '★'.repeat(r.star) + '<i>' + '★'.repeat(3 - r.star) + '</i>'; $('ed').textContent = r.fail ? `하트를 모두 잃었어요. 버틴 시간 ${r.sec / 60 | 0}분 ${r.sec % 60}초. 다음엔 잠든 친구를 더 빨리 깨워요!` : `${r.all}명 가운데 ${r.ok}명이 버스를 탔어요. 걸린 시간 ${r.sec / 60 | 0}분 ${r.sec % 60}초`; $('ea').innerHTML = r.aw.map(a => `<div><img alt="" src="${faces[a[3]]}"><small>${a[0]}</small><b>${esc(a[1])}</b></div>`).join(''); $('eb').hidden = !SOLO; }
 /* 조작 */
 const J = { x: 0, y: 0, id: null }, K = {}; let hold = false;
 const stk = $('stk'), base = $('base'), knob = $('knob'); let bx = 0, by = 0;
@@ -142,7 +166,7 @@ let mash = 0; $('bA').onpointerdown = e => { e.preventDefault(); hold = true; ma
 $('bS').onpointerdown = e => { e.preventDefault(); skill(); };
 addEventListener('keydown', e => { if (locked || $('hud').hidden) return; K[e.code] = 1; if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (/Shift|KeyE/.test(e.code) && !e.repeat) skill(); }); addEventListener('keyup', e => { delete K[e.code]; }); addEventListener('blur', stop); addEventListener('contextmenu', e => e.preventDefault());
 const can = () => S && S.p === 'play' && !S.q && !locked && mine && !mine.out && !$('hud').hidden;
-function skill() { if (!can() || scd > 0) return; scd = RULE.skillCd; ns = (ns + 1) % 1000; send(true); }
+function skill() { if (!can() || scd > 0) return; scd = RULE.skillCd * ((mine.ups >> 2) & 1 ? 0.7 : 1); ns = (ns + 1) % 1000; send(true); }
 function send(f) { const m = `${Math.round(own.x * 20)},${Math.round(own.z * 20)},${Math.round(own.dir * 100)},${own.mv},${na},${ns},${tp}`, n = performance.now(); if (!f && (n - sentT < 1000 / RULE.send || (m === sent && n - sentT < 2000))) return; sent = m; sentT = n; net.set('in/' + me, m); }
 let lt = performance.now(), mmT = 0;
 function step(now) {
@@ -151,7 +175,7 @@ function step(now) {
   if (kx || kz) { if (S && S.p === 'play' && !locked) MAP.slide(own, kx * dt, kz * dt, 0.33, S.o); const f = Math.exp(-dt * 7); kx *= f; kz *= f; if (Math.hypot(kx, kz) < 0.3) kx = kz = 0; }
   if (S && S.p === 'play' && !S.q && !locked && mine && !$('hud').hidden) {
     let x = J.x + (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), z = J.y + (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); const d = Math.hypot(x, z);
-    if (d > 0.1 && !mine.grab) { if (d > 1) { x /= d; z /= d; } const v = RULE.speed * (mine.out ? 0.35 : mine.slow ? 0.55 : mine.haste ? 1.6 : 1) * dt; own.dir = Math.atan2(x, z); own.mv = 1; MAP.slide(own, x * v, z * v, 0.33, S.o); }
+    if (d > 0.1 && !mine.grab) { if (d > 1) { x /= d; z /= d; } const v = RULE.speed * (mine.out ? 0.35 : mine.slow ? 0.55 : mine.haste ? 1.6 : 1) * ((mine.ups >> 1) & 1 ? 1.12 : 1) * (mine.fuel ? (L.some(q => q.num !== me && !q.out && !q.key && Math.hypot(q.x - own.x, q.z - own.z) < 1.8) ? 0.98 : 0.6) : 1) * dt; own.dir = Math.atan2(x, z); own.mv = 1; MAP.slide(own, x * v, z * v, 0.33, S.o); }
     if (mine.grab || mine.blind) { if (K.Space && !K.sp) mash++; K.Space ? K.sp = 1 : delete K.sp; if (mash > 0 && acd <= 0 && can()) { mash = 0; acd = 0.11; na = (na + 1) % 1000; send(true); } }
     else if ((hold || K.Space) && acd <= 0 && can()) { mash = 0; const wp = WP[mine.w]; acd = wp.cd; let b = null, bd = wp.throw ? wp.r : 3.2; for (const q of Zs) { const e = Math.hypot(q.x - own.x, q.z - own.z); if (e < bd) { bd = e; b = q; } } if (b) own.dir = Math.atan2(b.x - own.x, b.z - own.z); na = (na + 1) % 1000; send(true); const me3 = view.P.get(me); if (me3 && me3.rig) { me3.x = own.x; me3.z = own.z; me3.dir = own.dir; view.swing(me3, mine.w, now); } }
     if (tp >= 0) send();
